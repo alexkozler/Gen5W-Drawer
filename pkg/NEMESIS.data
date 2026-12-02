@@ -1,0 +1,29 @@
+[nemesis]
+version=1.2
+id=gen5w-drawer
+name=Shortcut Drawer
+favicon=favicon.png
+type=application,service
+package-version=0.1.0
+short-desc="Pull down from the top edge of any screen for your shortcuts"
+detailed-desc="A drawer you pull down from the top edge of any screen, Android Auto and CarPlay too, with up to 6 shortcuts to NEMESIS packages, HMG-API mods and apps. Pick them with the gear in the drawer. Works right after installing."
+os="any"
+models="any"
+depends=""
+preinstall=scripts/pre.sh
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+postuninstall=scripts/postun.sh
+
+[app.0]
+kind=apk
+path=app/Drawer.apk
+package=com.gen5w.drawer
+component=com.gen5w.drawer/com.gen5w.drawer.SettingsActivity
+
+[service.0]
+name=keep
+kind=sh
+path=bin/keep.sh
+uid=root
+mode=background

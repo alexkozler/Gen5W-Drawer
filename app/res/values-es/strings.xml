@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the drawer -->
+    <string name="drawer_title">Accesos directos</string>
+    <string name="drawer_settings">Ajustes del cajón</string>
+    <string name="drawer_empty">Aún no hay accesos directos. Toca el engranaje para elegir hasta 6.</string>
+    <string name="drawer_cannot_open">No se pudo abrir %1$s.</string>
+
+    <!-- settings: the list -->
+    <string name="set_list_hint">Marca hasta 6. Las flechas fijan su orden.</string>
+    <string name="set_full">El cajón tiene 6 accesos directos. Desmarca uno para añadir otro.</string>
+    <string name="set_none_found">Aún no se ha encontrado nada. Toca Actualizar.</string>
+    <string name="set_src_nemesis">Paquete NEMESIS</string>
+    <string name="set_src_hmgapi">Mod de HMG-API</string>
+    <string name="set_src_app">Aplicación</string>
+    <string name="set_not_openable">No tiene pantalla que abrir</string>
+    <string name="set_missing">No se encuentra ahora: desmárcalo para quitarlo del cajón</string>
+    <string name="set_up">Subir</string>
+    <string name="set_down">Bajar</string>
+    <string name="set_refresh">Actualizar</string>
+
+    <!-- settings: the pull area -->
+    <string name="set_area">Deslizar desde</string>
+    <string name="set_area_left">Izquierda</string>
+    <string name="set_area_center">Centro</string>
+    <string name="set_area_right">Derecha</string>
+    <string name="set_area_full">Todo el borde</string>
+    <string name="set_area_size">Zona para deslizar</string>
+    <string name="set_area_thin">Fina</string>
+    <string name="set_area_normal">Normal</string>
+    <string name="set_area_wide">Ancha</string>
+    <string name="set_handle">Mostrar una barra donde deslizar</string>
+    <string name="set_on">Cajón activado</string>
+    <string name="set_try">Abrir el cajón</string>
+
+    <!-- settings: status -->
+    <string name="set_status">Estado</string>
+    <string name="st_running">El cajón está listo</string>
+    <string name="st_off">El cajón está desactivado</string>
+    <string name="st_no_overlay">El cajón no se pudo mostrar sobre otras pantallas: %1$s</string>
+    <string name="st_crashed">El cajón falló %1$s veces y seguirá desactivado hasta que se reinicie la unidad principal. Guarda los registros en USB e infórmalo.</string>
+    <string name="st_found">Se encontraron %1$s paquetes NEMESIS, %2$s mods de HMG-API y %3$s aplicaciones</string>
+    <string name="st_no_nemesis">No se encontró NEMESIS: sus paquetes no aparecen.</string>
+    <string name="st_no_root">El acceso root de NEMESIS no respondió: pueden faltar paquetes.</string>
+    <string name="st_no_hmgapi">No se encontró HMG-API: no aparece ningún mod.</string>
+    <string name="set_logs">Guardar registros en USB</string>
+    <string name="logs_saved">Registros guardados en %1$s</string>
+    <string name="logs_no_usb">No se encontró ninguna memoria USB. Conecta una y vuelve a intentarlo.</string>
+    <string name="logs_failed">No se pudieron guardar los registros.</string>
+</resources>

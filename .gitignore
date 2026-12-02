@@ -1,0 +1,10 @@
+# Build output
+build/
+*.zip
+tests/java/out/
+
+# Not for git (see README.md, Building from source): build tools, files copied from the car
+# (the factory's, never published), the app's signing key
+devtools/
+car-files/
+keys/

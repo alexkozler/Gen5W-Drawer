@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Shortcut Drawer</string>
+
+    <!-- the drawer -->
+    <string name="drawer_title">Shortcuts</string>
+    <string name="drawer_settings">Drawer settings</string>
+    <string name="drawer_empty">No shortcuts yet. Tap the gear to choose up to 6.</string>
+    <string name="drawer_cannot_open">%1$s could not be opened.</string>
+
+    <!-- settings: the list -->
+    <string name="set_title" translatable="false">Shortcut Drawer %1$s</string>
+    <string name="set_list_hint">Tick up to 6. The arrows set their order.</string>
+    <string name="set_full">The drawer has 6 shortcuts. Untick one to add another.</string>
+    <string name="set_none_found">Nothing found yet. Tap Refresh.</string>
+    <string name="set_src_nemesis">NEMESIS package</string>
+    <string name="set_src_hmgapi">HMG-API mod</string>
+    <string name="set_src_app">App</string>
+    <string name="set_src_version" translatable="false">%1$s %2$s</string>
+    <string name="set_not_openable">Has no screen to open</string>
+    <string name="set_missing">Not found now: untick it to take it out of the drawer</string>
+    <string name="set_up">Move up</string>
+    <string name="set_down">Move down</string>
+    <string name="set_refresh">Refresh</string>
+
+    <!-- settings: the pull area -->
+    <string name="set_area">Pull down from</string>
+    <string name="set_area_left">Left</string>
+    <string name="set_area_center">Middle</string>
+    <string name="set_area_right">Right</string>
+    <string name="set_area_full">Whole edge</string>
+    <string name="set_area_size">Pull area</string>
+    <string name="set_area_thin">Thin</string>
+    <string name="set_area_normal">Normal</string>
+    <string name="set_area_wide">Wide</string>
+    <string name="set_handle">Show a bar where to pull</string>
+    <string name="set_on">Drawer on</string>
+    <string name="set_try">Open the drawer</string>
+
+    <!-- settings: status -->
+    <string name="set_status">Status</string>
+    <string name="st_running">Drawer is ready</string>
+    <string name="st_off">Drawer is off</string>
+    <string name="st_no_overlay">The drawer could not be shown over other screens: %1$s</string>
+    <string name="st_crashed">The drawer crashed %1$s times and stays off until the head unit restarts. Please save the logs to USB and report it.</string>
+    <string name="st_found">Found %1$s NEMESIS packages, %2$s HMG-API mods and %3$s apps</string>
+    <string name="st_no_nemesis">NEMESIS was not found: its packages are not listed.</string>
+    <string name="st_no_root">NEMESIS root access did not answer: its packages may be missing.</string>
+    <string name="st_no_hmgapi">HMG-API was not found: no mods are listed.</string>
+    <string name="set_logs">Save logs to USB</string>
+    <string name="logs_saved">Logs saved to %1$s</string>
+    <string name="logs_no_usb">No USB stick found. Plug one in and try again.</string>
+    <string name="logs_failed">The logs could not be saved.</string>
+</resources>

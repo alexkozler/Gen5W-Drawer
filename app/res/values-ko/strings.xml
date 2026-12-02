@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the drawer -->
+    <string name="drawer_title">바로가기</string>
+    <string name="drawer_settings">서랍 설정</string>
+    <string name="drawer_empty">아직 바로가기가 없습니다. 톱니바퀴를 눌러 최대 6개를 선택하세요.</string>
+    <string name="drawer_cannot_open">%1$s을(를) 열 수 없습니다.</string>
+
+    <!-- settings: the list -->
+    <string name="set_list_hint">최대 6개까지 선택하세요. 화살표로 순서를 정합니다.</string>
+    <string name="set_full">바로가기가 6개입니다. 다른 항목을 추가하려면 하나를 해제하세요.</string>
+    <string name="set_none_found">아직 찾은 항목이 없습니다. 새로고침을 누르세요.</string>
+    <string name="set_src_nemesis">NEMESIS 패키지</string>
+    <string name="set_src_hmgapi">HMG-API 모드</string>
+    <string name="set_src_app">앱</string>
+    <string name="set_not_openable">열 수 있는 화면이 없음</string>
+    <string name="set_missing">지금은 찾을 수 없음: 서랍에서 빼려면 해제하세요</string>
+    <string name="set_up">위로 이동</string>
+    <string name="set_down">아래로 이동</string>
+    <string name="set_refresh">새로고침</string>
+
+    <!-- settings: the pull area -->
+    <string name="set_area">당겨 내릴 위치</string>
+    <string name="set_area_left">왼쪽</string>
+    <string name="set_area_center">가운데</string>
+    <string name="set_area_right">오른쪽</string>
+    <string name="set_area_full">가장자리 전체</string>
+    <string name="set_area_size">당기는 영역</string>
+    <string name="set_area_thin">얇게</string>
+    <string name="set_area_normal">보통</string>
+    <string name="set_area_wide">넓게</string>
+    <string name="set_handle">당길 위치에 막대 표시</string>
+    <string name="set_on">서랍 켜기</string>
+    <string name="set_try">서랍 열기</string>
+
+    <!-- settings: status -->
+    <string name="set_status">상태</string>
+    <string name="st_running">서랍이 준비되었습니다</string>
+    <string name="st_off">서랍이 꺼져 있습니다</string>
+    <string name="st_no_overlay">서랍을 다른 화면 위에 표시할 수 없습니다: %1$s</string>
+    <string name="st_crashed">서랍이 %1$s번 비정상 종료되어 헤드유닛을 다시 시작할 때까지 꺼져 있습니다. 로그를 USB에 저장해 알려 주세요.</string>
+    <string name="st_found">NEMESIS 패키지 %1$s개, HMG-API 모드 %2$s개, 앱 %3$s개를 찾았습니다</string>
+    <string name="st_no_nemesis">NEMESIS를 찾을 수 없습니다: 해당 패키지가 표시되지 않습니다.</string>
+    <string name="st_no_root">NEMESIS 루트 권한이 응답하지 않았습니다: 일부 패키지가 빠졌을 수 있습니다.</string>
+    <string name="st_no_hmgapi">HMG-API를 찾을 수 없습니다: 모드가 표시되지 않습니다.</string>
+    <string name="set_logs">로그를 USB에 저장</string>
+    <string name="logs_saved">로그를 %1$s에 저장했습니다</string>
+    <string name="logs_no_usb">USB 메모리를 찾을 수 없습니다. 연결한 뒤 다시 시도하세요.</string>
+    <string name="logs_failed">로그를 저장할 수 없습니다.</string>
+</resources>

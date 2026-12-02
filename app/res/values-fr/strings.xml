@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the drawer -->
+    <string name="drawer_title">Raccourcis</string>
+    <string name="drawer_settings">Réglages du tiroir</string>
+    <string name="drawer_empty">Aucun raccourci pour l\'instant. Touchez l\'engrenage pour en choisir jusqu\'à 6.</string>
+    <string name="drawer_cannot_open">Impossible d\'ouvrir %1$s.</string>
+
+    <!-- settings: the list -->
+    <string name="set_list_hint">Cochez-en jusqu\'à 6. Les flèches fixent leur ordre.</string>
+    <string name="set_full">Le tiroir a 6 raccourcis. Décochez-en un pour en ajouter un autre.</string>
+    <string name="set_none_found">Rien de trouvé pour l\'instant. Touchez Actualiser.</string>
+    <string name="set_src_nemesis">Paquet NEMESIS</string>
+    <string name="set_src_hmgapi">Mod HMG-API</string>
+    <string name="set_src_app">Application</string>
+    <string name="set_not_openable">Aucun écran à ouvrir</string>
+    <string name="set_missing">Introuvable pour l\'instant : décochez-le pour le retirer du tiroir</string>
+    <string name="set_up">Monter</string>
+    <string name="set_down">Descendre</string>
+    <string name="set_refresh">Actualiser</string>
+
+    <!-- settings: the pull area -->
+    <string name="set_area">Tirer depuis</string>
+    <string name="set_area_left">Gauche</string>
+    <string name="set_area_center">Milieu</string>
+    <string name="set_area_right">Droite</string>
+    <string name="set_area_full">Tout le bord</string>
+    <string name="set_area_size">Zone de tirage</string>
+    <string name="set_area_thin">Fine</string>
+    <string name="set_area_normal">Normale</string>
+    <string name="set_area_wide">Large</string>
+    <string name="set_handle">Afficher une barre là où tirer</string>
+    <string name="set_on">Tiroir activé</string>
+    <string name="set_try">Ouvrir le tiroir</string>
+
+    <!-- settings: status -->
+    <string name="set_status">État</string>
+    <string name="st_running">Le tiroir est prêt</string>
+    <string name="st_off">Le tiroir est désactivé</string>
+    <string name="st_no_overlay">Le tiroir n\'a pas pu s\'afficher par-dessus les autres écrans : %1$s</string>
+    <string name="st_crashed">Le tiroir a planté %1$s fois et reste désactivé jusqu\'au redémarrage de l\'unité centrale. Enregistrez les journaux sur USB et signalez-le.</string>
+    <string name="st_found">%1$s paquets NEMESIS, %2$s mods HMG-API et %3$s applications trouvés</string>
+    <string name="st_no_nemesis">NEMESIS est introuvable : ses paquets ne sont pas listés.</string>
+    <string name="st_no_root">L\'accès root de NEMESIS n\'a pas répondu : des paquets peuvent manquer.</string>
+    <string name="st_no_hmgapi">HMG-API est introuvable : aucun mod n\'est listé.</string>
+    <string name="set_logs">Enregistrer les journaux sur USB</string>
+    <string name="logs_saved">Journaux enregistrés dans %1$s</string>
+    <string name="logs_no_usb">Aucune clé USB trouvée. Branchez-en une et réessayez.</string>
+    <string name="logs_failed">Impossible d\'enregistrer les journaux.</string>
+</resources>

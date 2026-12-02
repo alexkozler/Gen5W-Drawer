@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gen5w.drawer"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
+    <!-- The pull area and the drawer are windows over every screen (Android Auto and CarPlay too). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Which screen is in front (the drawer stays out of the rear camera's way), and HMG's
+         ActivityManager checks GET_TASKS in finishActivity() (as in EQ Engine and NEMESIS Manager). -->
+    <uses-permission android:name="android.permission.GET_TASKS" />
+    <!-- Start at every car start once the app has been opened (NEMESIS's boot step and HMG-API's
+         service start it before that). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:theme="@android:style/Theme.Holo.NoActionBar"
+        android:allowBackup="false">
+        <!-- The settings screen: what NEMESIS Manager, HMG-API's menu tile and the drawer's cog open.
+             Not full screen: the car's own top bar (Back, Home, clock) stays visible. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+        <!-- Opens the drawer and closes at once (HMG-API's star key action, a button binding). -->
+        <activity
+            android:name=".OpenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- The pull area and the drawer. Started by NEMESIS's boot step and HMG-API's service
+             (am startservice, as root, which may start a service that is not exported), by the boot
+             broadcast and by the settings screen; not reachable by other apps. -->
+        <service
+            android:name=".DrawerService"
+            android:exported="false" />
+        <receiver android:name=".BootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <!-- HMG-API turned a mod on or off: the list may have changed -->
+            <intent-filter>
+                <action android:name="hmgapi.intent.action.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

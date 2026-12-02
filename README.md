@@ -1,2 +1,156 @@
-# Gen5W-Drawer
-Slide-out shortcut drawer for Gen5W head units running Nemesis
+# Shortcut Drawer
+
+A pull-down drawer for Gen5W head units (Android 4.4), like the one on an Android phone: swipe down from
+the top edge of any screen, Android Auto and CarPlay included, and up to 6 shortcuts slide down. A
+shortcut opens a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package, an
+[HMG-API](https://github.com/Open-HMG/HMG-API) mod or an app.
+
+It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
+same app.
+
+> [!WARNING]
+> **Mostly written by AI. Use at your own risk.** The code and this README were mostly written by an AI
+> assistant, directed by a person. It has been tested on a PC; check the release notes for what has been
+> tested on a car. You are responsible for anything you install on your car. Do everything below parked.
+
+## What it does
+
+- **Pull it down** from the top edge of the screen, in the pull area: the middle third of the edge by
+  default, or the left or right third, or the whole edge. A short flick down opens it too. Tap outside it,
+  or swipe it back up, to close it.
+- **Up to 6 shortcuts**, each an icon with its name below it, as on the home screen. The gear in the
+  drawer's corner opens the settings, where you tick which ones are in the drawer and set their order.
+- **Everything installed is listed**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
+  HMG-API mods that are turned on (each screen a mod offers; a mod with settings only opens HMG-API's Mods
+  tab), and other apps you installed.
+- **A stand-in icon** for a package that brings none: a coloured circle with its first letter in white.
+  The colour comes from the name (an FNV-1a hash of its letters and digits, out of 14 colours), so the
+  same name always gets the same colour: "EQ Engine" is always an orange "E".
+- **In Korean, French and Spanish** too, following the head unit's language. The translations were made
+  by an AI and have not been checked by native speakers yet.
+
+### It keeps out of the rear camera's way
+
+The drawer is an Android "system alert" window, over the app in front. It takes itself and its pull
+area away whenever the rear camera may be showing: as soon as the car says it is reversing or a camera,
+surround or parking view is on, or the camera's screen is in front. It comes back only once every one
+of those has said it is over, and no sooner than 8 seconds after the camera was last seen. A camera
+signal whose "over" never comes keeps the drawer away, with one exception: once the car has said "not
+reversing" for a whole minute with no camera screen in front, a reverse signal or a camera window still
+marked open is taken as over (a surround or parking view never is).
+
+### The pull area takes the taps on it
+
+The pull area is a thin strip along the top edge (10 dp by default, about 15 pixels): a tap that lands
+on it goes to the drawer, not to the screen underneath. Keep it thin, and put it where the screens you
+use have nothing to tap (Settings > Pull down from). A bar can show where it is.
+
+## Which one to install
+
+| You have | Install |
+|---|---|
+| NEMESIS 1.16.8 or later, no HMG-API | `gen5w-drawer-stick-<version>.zip` |
+| HMG-API 1.1.0 or later | `gen5w-drawer-hmgapi-stick-<version>.zip` |
+
+Install one of them, not both. Each release has:
+
+| File | What it is |
+|---|---|
+| `gen5w-drawer-stick-<version>.zip` | a NEMESIS install stick: unzip onto the top level of a USB stick |
+| `gen5w-drawer-<version>.zip` | the bare NEMESIS package (for the NEMESIS Package Store; nothing by itself on a stick) |
+| `gen5w-drawer-hmgapi-stick-<version>.zip` | an HMG-API stick (`HMGAPI/updates/` with the mod) |
+| `gen5w-drawer-hmgapi-<version>.zip` | the HMG-API mod itself, signed with the author key |
+
+## Install, update and uninstall
+
+The steps are in [stick/README-DRAWER.txt](stick/README-DRAWER.txt), which is on every stick too. In short:
+
+- **NEMESIS**: unzip the stick zip onto a USB stick, plug it in with the car on, confirm. It works at
+  once; open the settings from NEMESIS Manager or the drawer's gear. Uninstall in NEMESIS Manager.
+- **HMG-API**: put the stick's `HMGAPI/updates/` on a USB stick, then the HMG-API app > Check USB updates >
+  Shortcut Drawer, Apply changes, and restart the head unit. Remove it in the HMG-API app.
+
+Updates keep your shortcuts and settings.
+
+## What it changes on the head unit
+
+- It installs one app, `com.gen5w.drawer`, which asks for: drawing over other apps, seeing which app is
+  in front (to keep out of the rear camera's way), and starting at boot.
+- A small root script, the keeper, keeps the drawer running: it waits until Android has finished
+  starting, starts the drawer, and starts it again if it stops (at most 5 times per car start). Its log
+  is in RAM (`/dev/gen5w-drawer`) and is gone at the next car start.
+- The NEMESIS package keeps your settings in `/data/gen5w-drawer`, so they outlive an update, and deletes
+  that folder when it is uninstalled. The HMG-API mod keeps them in the app's own data.
+- To list NEMESIS packages and open them the way NEMESIS Manager does, it uses NEMESIS's own command
+  (`nemesis pkg-list`, `nemesis pkg-launch`), and NEMESIS's root access to read package folders that
+  older NEMESIS versions made root-only. On such a unit the installer opens `/data/nemesis/apps` from
+  0700 to 0711 for 40 seconds, so Android can read the app's file, then puts it back.
+
+### It cannot stop the head unit from starting
+
+- **Nothing is written to `/system`**, nothing is mounted or remounted, and no code is added to the car's
+  apps or to Android's own processes. The build checks this: its tests fail if a script, the app's code
+  or `mod.json` names a `/system` path other than the shell and NEMESIS's command, or mounts anything.
+- **Nothing runs before Android has started.** The drawer is an ordinary app, and the keeper waits for
+  Android to finish starting before it does anything. A broken drawer is a broken app, not a head unit
+  that does not start.
+- **A drawer that keeps crashing turns itself off.** After 3 crashes within 10 minutes in the same car
+  start, the drawer stays off until the head unit restarts, and its settings say so under Status. The
+  keeper gives up after 5 restarts too.
+- **An off switch that needs no screen.** If the drawer ever gets in the way of the screen, put an empty
+  file named `DRAWER-OFF` (or `DRAWER-OFF.txt`) at the top level of a USB stick and plug it in. Within about 5
+  seconds the drawer and its pull area are gone, and they stay gone until the head unit restarts, even if
+  the stick is taken out or something starts the drawer again. Then uninstall it in NEMESIS Manager or
+  the HMG-API app.
+
+## Reporting a problem
+
+Open the drawer's settings, look at Status, then **Save logs to USB**: it writes a `DRAWER/` folder to the
+stick with the drawer's log, the keeper's log, what it found installed, its settings and, if it crashed,
+where. Nothing personal is in it.
+Attach it to an [issue](https://github.com/alexkozler/Gen5W-Drawer/issues).
+
+## Building from source
+
+The build runs on Linux, on Windows with WSL, or in Docker:
+
+```
+docker build -t drawer-build tools/build-env
+docker run --rm -v "<repo>:/src" -w /src drawer-build sh build.sh
+```
+
+It needs, in `devtools/` (not in git; `DRW_TOOLS` can point elsewhere):
+
+| File | From |
+|---|---|
+| `aapt2/aapt2` | `com.android.tools.build:aapt2:8.13.2-14304508:linux` (Google's Maven repository), unzipped |
+| `r8-8.13.25.jar` | `com.android.tools:r8:8.13.25` (Google's Maven repository) |
+| `apksig-8.13.2.jar` | `com.android.tools.build:apksig:8.13.2` (Google's Maven repository) |
+| `android-4.1.1.4.jar` | `com.google.android:android:4.1.1.4` (Maven Central) |
+
+and `car-files/framework-res.apk`, copied from your own head unit (`/system/framework/framework-res.apk`).
+It is the car maker's file: it is never committed or published.
+
+It also needs `car-files/camera-signals.txt`: the car's own names for the signals the rear-camera check
+listens for, one `NAME=value` line for each name listed in `tools/carsignals/make_signals.py`. They are
+not published. Without the file the build stops, since a drawer that could not see the camera would not
+be safe, and it stops too if one of the names turns up in a file that goes into git.
+
+The build checks the version is the same everywhere, runs the tests (the Java parts on the PC, the
+install scripts under dash, bash and mksh against a simulated head unit, the descriptor and the texts),
+builds and signs the app, and writes the four zips with fixed dates and order: the same source gives the
+same app and NEMESIS zips, byte for byte. The HMG-API zips differ in their signature file only (an ECDSA
+signature is different each time it is made; each one verifies).
+
+**Keys.** `keys/drawer.keystore` signs the app and `keys/hmgapi-author.key` signs the HMG-API mod; HMG-API
+only accepts an update signed with the same author key. Neither is ever committed: back them up. The
+first build makes them with `DRW_NEW_KEY=1`; without that, a missing key stops the build.
+
+## License and credits
+
+No license has been chosen for this project yet.
+
+Shortcut Drawer relies on [NEMESIS](https://github.com/xwtk/hmg_nemesis) by xwtk and works with
+[HMG-API](https://github.com/Open-HMG/HMG-API); its mod signer is written from HMG-API's documented
+format, with none of HMG-API's code. Learnings from [EQ Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)
+shaped how it is built.

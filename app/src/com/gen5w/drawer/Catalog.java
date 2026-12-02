@@ -1,0 +1,283 @@
+package com.gen5w.drawer;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Everything the drawer can offer: NEMESIS packages, HMG-API mods' screens, and other apps that are
+ * not the factory's. load() is slow (it asks NEMESIS and the package manager): call it off the main
+ * thread. Its result is kept in catalog.txt, so the drawer has its shortcuts at once after a restart.
+ */
+final class Catalog {
+    /** The drawer's own ids, never offered as its own shortcuts. */
+    static final String SELF_NEMESIS = "gen5w-drawer", SELF_HMGAPI = "gen5w-drawer", SELF_PKG = "com.gen5w.drawer";
+
+    static final class Result {
+        final List<Entry> all = new ArrayList<Entry>();
+        int nemesis, hmgapi, apps;
+        boolean nemesisThere, rootOk, hmgapiThere;
+        /** NEMESIS or HMG-API did not answer: its part is the last list's (not saved). */
+        boolean partial;
+        long when;
+    }
+
+    private static Result last;
+
+    private Catalog() {}
+
+    /** The last result: this run's, else the one saved in catalog.txt, else an empty one. */
+    static synchronized Result cached() {
+        if (last != null) return last;
+        Result r = new Result();
+        String t = Store.read(new File(Store.dir(), "catalog.txt"), 512 * 1024);
+        if (t != null) {
+            for (String line : t.split("\n")) {
+                if (line.startsWith("#")) {
+                    String[] f = line.substring(1).split(" ");
+                    if (f.length >= 3) {
+                        r.nemesisThere = f[0].equals("1");
+                        r.rootOk = f[1].equals("1");
+                        r.hmgapiThere = f[2].equals("1");
+                    }
+                    continue;
+                }
+                Entry e = Entry.of(line);
+                if (e != null && add(r, e)) {
+                    if (e.source == Entry.NEMESIS) r.nemesis++;
+                    else if (e.source == Entry.HMGAPI) r.hmgapi++;
+                    else r.apps++;
+                }
+            }
+        }
+        last = r;
+        return r;
+    }
+
+    static Result load(Context c) {
+        long t0 = System.currentTimeMillis();
+        // what was found last time stands in for a source that does not answer now, so a slow or
+        // restarting NEMESIS or HMG-API does not empty the drawer
+        Result prev = cached();
+        Result r = new Result();
+        PackageManager pm = c.getPackageManager();
+        Set<String> covered = new HashSet<String>();
+        covered.add(SELF_PKG);
+
+        // NEMESIS
+        r.nemesisThere = new File(Nemesis.CLI).exists();
+        if (r.nemesisThere) {
+            String[] out = Root.exec(Nemesis.CLI, "pkg-list");
+            r.rootOk = out != null && "0".equals(out[1]);
+            if (r.rootOk) {
+                List<Nemesis.Pkg> pkgs = Nemesis.parseList(out[0]);
+                final Map<String, String> descs = descriptors(pkgs);
+                List<Entry> es = Nemesis.entries(out[0], new Nemesis.Descriptors() {
+                    public String read(String id) {
+                        return descs.get(id);
+                    }
+                }, SELF_NEMESIS, installed(pm, "com.nemesis.manager"));
+                for (Entry e : es) {
+                    // the HMG-API mod wrapped as a NEMESIS package ("hmgapi.<id>") is the drawer too
+                    if (e.key.equals("nemesis:hmgapi." + SELF_HMGAPI)) continue;
+                    e = withIcon(c, e);
+                    if (add(r, e)) r.nemesis++;
+                    if (e.pkg != null) covered.add(e.pkg);
+                }
+            } else {
+                int kept = keep(prev, r, Entry.NEMESIS, covered);
+                r.nemesis += kept;
+                r.partial = true;
+                DLog.w("nemesis pkg-list: " + (out == null ? "did not run" : "exit " + out[1] + ": " + firstLine(out[0])) + "; kept " + kept
+                        + " from the last list");
+            }
+        }
+
+        // HMG-API
+        boolean app = installed(pm, HmgApi.APP_PKG);
+        File state = new File(HmgApi.STATE);
+        r.hmgapiThere = app || state.isFile();
+        if (r.hmgapiThere) {
+            String json = state.isFile() ? Store.read(state, 1024 * 1024) : null;
+            if (state.isFile() && !HmgApi.readable(json)) {
+                int kept = keep(prev, r, Entry.HMGAPI, covered);
+                r.hmgapi += kept;
+                r.partial = true;
+                DLog.w("HMG-API state.json could not be read whole; kept " + kept + " from the last list");
+            }
+            List<Entry> es = HmgApi.entries(json, new HmgApi.ModFiles() {
+                public String read(String id) {
+                    return Store.read(new File(HmgApi.MODS + id + "/mod.json"), 256 * 1024);
+                }
+            }, SELF_HMGAPI, app);
+            for (Entry e : es) {
+                if (e.pkg != null && e.pkg.equals(SELF_PKG)) continue;
+                if (add(r, e)) r.hmgapi++;
+                if (e.pkg != null && e.tab < 0) covered.add(e.pkg);
+            }
+        }
+
+        // other apps with a launcher icon that are not the factory's (and not NEMESIS's or HMG-API's stand-ins)
+        try {
+            Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> ris = pm.queryIntentActivities(i, 0);
+            List<Entry> apps = new ArrayList<Entry>();
+            for (ResolveInfo ri : ris) {
+                if (ri.activityInfo == null) continue;
+                ApplicationInfo ai = ri.activityInfo.applicationInfo;
+                String pkg = ri.activityInfo.packageName;
+                if ((ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0) continue;
+                if (covered.contains(pkg) || pkg.startsWith("com.nemesis.tile.") || pkg.equals("com.mobis.market")) continue;
+                String comp = pkg + "/" + ri.activityInfo.name;
+                CharSequence label = ri.loadLabel(pm);
+                apps.add(new Entry("app:" + comp, Entry.APP, label == null ? pkg : label.toString(), version(pm, pkg), comp, null, true, pkg, null));
+            }
+            for (Entry e : apps) if (add(r, e)) r.apps++;
+        } catch (Throwable t) {
+            DLog.e("app list", t);
+        }
+
+        r.when = System.currentTimeMillis();
+        save(r);
+        synchronized (Catalog.class) {
+            last = r;
+        }
+        DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps (NEMESIS " + (r.nemesisThere ? "there" : "absent")
+                + (r.nemesisThere ? r.rootOk ? ", answered" : ", did not answer" : "") + ", HMG-API " + (r.hmgapiThere ? "there" : "absent") + ") in "
+                + (r.when - t0) + " ms");
+        for (Entry e : r.all) DLog.i("  " + e);
+        return r;
+    }
+
+    /** Copies the previous result's entries from one source; how many were added. */
+    private static int keep(Result prev, Result r, int source, Set<String> covered) {
+        int n = 0;
+        if (prev == null) return 0;
+        for (Entry e : prev.all) {
+            if (e.source != source) continue;
+            if (add(r, e)) n++;
+            if (e.pkg != null && e.tab < 0) covered.add(e.pkg);
+        }
+        return n;
+    }
+
+    /** Adds an entry unless one with its key, or one opening the same screen, is already there. */
+    private static boolean add(Result r, Entry e) {
+        for (Entry x : r.all) {
+            if (x.key.equals(e.key)) return false;
+            if (x.tab < 0 && e.tab < 0 && x.component != null && x.component.equals(e.component) && x.launchId == null && e.launchId == null) return false;
+        }
+        r.all.add(e);
+        return true;
+    }
+
+    /**
+     * The packages' NEMESIS.data. Folders NEMESIS made 0755 are read directly; a package installed by
+     * NEMESIS 1.16.7 or older can still have a root-only folder, read through the root channel.
+     */
+    private static Map<String, String> descriptors(List<Nemesis.Pkg> pkgs) {
+        Map<String, String> m = new LinkedHashMap<String, String>();
+        List<String> closed = new ArrayList<String>();
+        for (Nemesis.Pkg p : pkgs) {
+            if (p.locked) continue;
+            String t = Store.read(new File(Nemesis.APPS + p.id + "/NEMESIS.data"), 64 * 1024);
+            if (t != null) m.put(p.id, t);
+            else closed.add(p.id);
+        }
+        // as few root commands as fit in NEMESIS's 767 bytes; ids are only [A-Za-z0-9._-]
+        StringBuilder cmd = new StringBuilder();
+        for (int i = 0; i <= closed.size(); i++) {
+            String id = i < closed.size() ? closed.get(i) : null;
+            String part = id == null ? null : "echo '@@@ " + id + "';cat " + Nemesis.APPS + id + "/NEMESIS.data 2>/dev/null;";
+            if (cmd.length() > 0 && (id == null || cmd.length() + part.length() > Root.MAX_COMMAND)) {
+                split(Root.run(cmd.toString()), m);
+                cmd.setLength(0);
+            }
+            if (part != null) cmd.append(part);
+        }
+        return m;
+    }
+
+    private static void split(String out, Map<String, String> into) {
+        if (out == null) return;
+        String id = null;
+        StringBuilder b = new StringBuilder();
+        for (String line : (out + "\n@@@ \n").split("\n")) {
+            if (line.startsWith("@@@ ")) {
+                if (id != null) into.put(id, b.toString());
+                id = line.substring(4).trim();
+                b.setLength(0);
+            } else if (id != null) {
+                b.append(line).append('\n');
+            }
+        }
+    }
+
+    /** A favicon the app may not read (a root-only package folder) is copied, through the root channel, to the app's cache. */
+    private static Entry withIcon(Context c, Entry e) {
+        if (e.iconFile == null) return e;
+        File f = new File(e.iconFile);
+        if (f.canRead() || !e.iconFile.startsWith(Nemesis.APPS) || e.iconFile.contains("..") || e.iconFile.indexOf('\'') >= 0) return e;
+        File dir = new File(c.getCacheDir(), "icons");
+        dir.mkdirs();
+        File copy = new File(dir, e.key.replace(':', '_') + ".img");
+        String out = Root.run("cat '" + e.iconFile + "' > '" + copy.getPath() + "' && chmod 644 '" + copy.getPath() + "' && echo ok");
+        String icon = out != null && out.contains("ok") ? copy.getPath() : null;
+        return new Entry(e.key, e.source, e.name, e.version, e.component, e.launchId, e.direct, e.tab, e.pkg, icon);
+    }
+
+    private static void save(Result r) {
+        StringBuilder sb = new StringBuilder();
+        sb.append('#').append(r.nemesisThere ? 1 : 0).append(' ').append(r.rootOk ? 1 : 0).append(' ').append(r.hmgapiThere ? 1 : 0).append('\n');
+        for (Entry e : r.all) sb.append(e.line()).append('\n');
+        Store.write(new File(Store.dir(), "catalog.txt"), sb.toString());
+    }
+
+    static boolean installed(PackageManager pm, String pkg) {
+        try {
+            pm.getPackageInfo(pkg, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static String version(PackageManager pm, String pkg) {
+        try {
+            String v = pm.getPackageInfo(pkg, 0).versionName;
+            return v == null ? "" : v;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static String firstLine(String s) {
+        if (s == null) return "";
+        int n = s.indexOf('\n');
+        return (n < 0 ? s : s.substring(0, n)).trim();
+    }
+
+    /** The entries for keys, in that order, skipping those that are gone. */
+    static List<Entry> pick(Result r, List<String> keys) {
+        List<Entry> out = new ArrayList<Entry>();
+        for (String k : keys) {
+            for (Entry e : r.all) {
+                if (e.key.equals(k)) {
+                    out.add(e);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+}
