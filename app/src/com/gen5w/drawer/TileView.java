@@ -22,7 +22,7 @@ final class TileView extends LinearLayout {
         setGravity(Gravity.CENTER_HORIZONTAL);
         setPadding(Ui.dp(c, 6), Ui.dp(c, 10), Ui.dp(c, 6), Ui.dp(c, 8));
         setClickable(true);
-        setBackground(Ui.states(Ui.round(0, Ui.dp(c, 18)), Ui.round(Ui.SURFACE_TOP, Ui.dp(c, 18)), null));
+        setBackground(Ui.states(Ui.round(0, Ui.dp(c, 12)), Ui.round(Ui.PRESSED, Ui.dp(c, 12)), null));
         ImageView iv = new ImageView(c);
         iv.setImageDrawable(icon);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -30,8 +30,8 @@ final class TileView extends LinearLayout {
         addView(iv, new LayoutParams(s, s));
         TextView t = new TextView(c);
         t.setText(e.name);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        t.setTextColor(Ui.ON_SURFACE);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        t.setTextColor(Ui.TEXT);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);

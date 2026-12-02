@@ -26,6 +26,11 @@ same app.
 - **A stand-in icon** for a package that brings none: a coloured circle with its first letter in white.
   The colour comes from the name (an FNV-1a hash of its letters and digits, out of 14 colours), so the
   same name always gets the same colour: "EQ Engine" is always an orange "E".
+- **Day and night colours**: light by day and dark at night, following the car's display (Android's
+  night mode). Settings > Colours: Auto (the default), Day or Night.
+- **Looks like the car's own screens**: the settings are laid out like the car's (the pages on the left,
+  a list in the middle, a few words on the right), with tick boxes, radio lists and rounded buttons, in
+  colours close to the car's Black and White themes. Its text is in the head unit's default font.
 - **In Korean, French and Spanish** too, following the head unit's language. The translations were made
   by an AI and have not been checked by native speakers yet.
 

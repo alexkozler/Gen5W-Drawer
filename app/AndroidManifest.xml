@@ -25,7 +25,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
-            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|fontScale">
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|fontScale|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>

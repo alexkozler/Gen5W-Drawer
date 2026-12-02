@@ -18,6 +18,8 @@
     <string name="set_up">Subir</string>
     <string name="set_down">Bajar</string>
     <string name="set_refresh">Actualizar</string>
+    <string name="set_back">Atrás</string>
+    <string name="set_count">En el cajón: %1$s de %2$s</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Deslizar desde</string>
@@ -25,16 +27,33 @@
     <string name="set_area_center">Centro</string>
     <string name="set_area_right">Derecha</string>
     <string name="set_area_full">Todo el borde</string>
+    <string name="set_area_left_more">El tercio izquierdo del borde superior</string>
+    <string name="set_area_center_more">El tercio central del borde superior</string>
+    <string name="set_area_right_more">El tercio derecho del borde superior</string>
+    <string name="set_area_full_more">Todo el borde superior</string>
+    <string name="set_area_info">Desliza hacia abajo desde esta parte del borde superior. Un toque ahí va al cajón, así que ponla donde tus pantallas no tengan nada que tocar.</string>
     <string name="set_area_size">Zona para deslizar</string>
     <string name="set_area_thin">Fina</string>
     <string name="set_area_normal">Normal</string>
     <string name="set_area_wide">Ancha</string>
+    <string name="set_area_px">%1$s dp (%2$s píxeles)</string>
+    <string name="set_area_size_info">La altura de la franja a lo largo del borde superior. Cuanto más fina, menos toques le quita a la pantalla de debajo.</string>
     <string name="set_handle">Mostrar una barra donde deslizar</string>
     <string name="set_on">Cajón activado</string>
+    <string name="set_theme">Colores</string>
+    <string name="set_theme_auto">Auto</string>
+    <string name="set_theme_day">Día</string>
+    <string name="set_theme_night">Noche</string>
+    <string name="set_theme_auto_more">Sigue la pantalla de día y de noche del coche</string>
+    <string name="set_theme_day_more">Siempre los colores claros</string>
+    <string name="set_theme_night_more">Siempre los colores oscuros</string>
+    <string name="set_car_day">La pantalla del coche está ahora en modo de día.</string>
+    <string name="set_car_night">La pantalla del coche está ahora en modo de noche.</string>
     <string name="set_try">Abrir el cajón</string>
 
     <!-- settings: status -->
     <string name="set_status">Estado</string>
+    <string name="set_status_info">Guardar registros en USB crea una carpeta DRAWER en la memoria con los registros y la lista de lo que está instalado. No contiene nada personal.</string>
     <string name="st_running">El cajón está listo</string>
     <string name="st_off">El cajón está desactivado</string>
     <string name="st_no_overlay">El cajón no se pudo mostrar sobre otras pantallas: %1$s</string>

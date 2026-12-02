@@ -100,7 +100,7 @@ public final class PureTest {
         eq("size clamped", 24, p.areaDp);
         yes("bar", p.handle);
         yes("off", !p.on);
-        eq("unknown kept", "shortcuts=a,b,c,d,e,f\narea=left\narea_dp=24\nhandle=1\non=0\nfuture=x=y\n", p.format());
+        eq("unknown kept", "shortcuts=a,b,c,d,e,f\narea=left\narea_dp=24\nhandle=1\non=0\ntheme=auto\nfuture=x=y\n", p.format());
         yes("full", !p.add("z"));
         p.remove("c");
         yes("room again", p.add("z"));
@@ -115,6 +115,16 @@ public final class PureTest {
         eq("bad size ignored", 10, Prefs.parse("area_dp=wide").areaDp);
         eq("small size clamped", 6, Prefs.parse("area_dp=1").areaDp);
         eq("round trip", p.format(), Prefs.parse(p.format()).format());
+        // colours: Auto (the default) follows the car's display, Day and Night do not
+        eq("default theme", "auto", d.theme);
+        eq("theme read", "night", Prefs.parse("theme=night").theme);
+        eq("bad theme ignored", "auto", Prefs.parse("theme=purple").theme);
+        eq("theme kept", "day", Prefs.parse(Prefs.parse("theme=day").format()).theme);
+        yes("auto, car at night: night", Prefs.night("auto", true));
+        yes("auto, car by day: day", !Prefs.night("auto", false));
+        yes("day, car at night: day", !Prefs.night("day", true));
+        yes("night, car by day: night", Prefs.night("night", false));
+        yes("unknown choice: as the car", Prefs.night(null, true) && !Prefs.night("x", false));
     }
 
     private static void entries() {

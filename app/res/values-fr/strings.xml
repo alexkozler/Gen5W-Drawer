@@ -18,6 +18,8 @@
     <string name="set_up">Monter</string>
     <string name="set_down">Descendre</string>
     <string name="set_refresh">Actualiser</string>
+    <string name="set_back">Retour</string>
+    <string name="set_count">Dans le tiroir : %1$s sur %2$s</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Tirer depuis</string>
@@ -25,16 +27,33 @@
     <string name="set_area_center">Milieu</string>
     <string name="set_area_right">Droite</string>
     <string name="set_area_full">Tout le bord</string>
+    <string name="set_area_left_more">Le tiers gauche du bord supérieur</string>
+    <string name="set_area_center_more">Le tiers du milieu du bord supérieur</string>
+    <string name="set_area_right_more">Le tiers droit du bord supérieur</string>
+    <string name="set_area_full_more">Tout le bord supérieur</string>
+    <string name="set_area_info">Glissez vers le bas depuis cette partie du bord supérieur. Un appui à cet endroit va au tiroir : placez-la là où vos écrans n\'ont rien à toucher.</string>
     <string name="set_area_size">Zone de tirage</string>
     <string name="set_area_thin">Fine</string>
     <string name="set_area_normal">Normale</string>
     <string name="set_area_wide">Large</string>
+    <string name="set_area_px">%1$s dp (%2$s pixels)</string>
+    <string name="set_area_size_info">La hauteur de la bande le long du bord supérieur. Plus elle est fine, moins elle prend d\'appuis à l\'écran en dessous.</string>
     <string name="set_handle">Afficher une barre là où tirer</string>
     <string name="set_on">Tiroir activé</string>
+    <string name="set_theme">Couleurs</string>
+    <string name="set_theme_auto">Auto</string>
+    <string name="set_theme_day">Jour</string>
+    <string name="set_theme_night">Nuit</string>
+    <string name="set_theme_auto_more">Suit l\'affichage jour et nuit de la voiture</string>
+    <string name="set_theme_day_more">Toujours les couleurs claires</string>
+    <string name="set_theme_night_more">Toujours les couleurs sombres</string>
+    <string name="set_car_day">L\'affichage de la voiture est en mode jour.</string>
+    <string name="set_car_night">L\'affichage de la voiture est en mode nuit.</string>
     <string name="set_try">Ouvrir le tiroir</string>
 
     <!-- settings: status -->
     <string name="set_status">État</string>
+    <string name="set_status_info">Enregistrer les journaux sur USB crée un dossier DRAWER sur la clé, avec les journaux et la liste de ce qui est installé. Rien de personnel n\'y figure.</string>
     <string name="st_running">Le tiroir est prêt</string>
     <string name="st_off">Le tiroir est désactivé</string>
     <string name="st_no_overlay">Le tiroir n\'a pas pu s\'afficher par-dessus les autres écrans : %1$s</string>

@@ -1,6 +1,7 @@
 package com.gen5w.drawer;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -13,28 +14,95 @@ import android.view.View;
 import android.widget.TextView;
 
 /**
- * A small Material-style (dark) look for Android 4.4, which has no Material widgets: the colours,
- * shapes and text styles of EQ Engine, so the two look like one family on the car.
+ * The look of the car's own screens on Android 4.4: near-black or light grey backgrounds, thin lines between
+ * rows, square tick boxes, radio lists and dark rounded buttons, in colours close to the car's Black (night)
+ * and White (day) themes. Where the light theme's own greys and blues are too faint to read, these are a
+ * little darker: every text colour keeps a contrast of at least 4.5:1 on the backgrounds it is used on, and
+ * every control 3:1. palette() picks night or day before views are made, and whoever made views makes or
+ * repaints them after a change.
  */
 final class Ui {
-    static final int BG = Color.BLACK;
-    static final int SURFACE = Color.rgb(24, 29, 36);
-    static final int SURFACE_HI = Color.rgb(33, 39, 48);
-    static final int SURFACE_TOP = Color.rgb(43, 50, 61);
-    static final int OUTLINE = Color.rgb(52, 61, 73);
-    static final int PRIMARY = Color.rgb(79, 195, 247);
-    static final int ON_PRIMARY = Color.rgb(0, 42, 60);
-    static final int PRIMARY_CONTAINER = Color.rgb(13, 61, 84);
-    static final int ON_PRIMARY_CONTAINER = Color.rgb(196, 236, 255);
-    static final int ON_SURFACE = Color.rgb(230, 234, 240);
-    static final int ON_SURFACE_VAR = Color.rgb(156, 166, 178);
-    static final int OK = Color.rgb(108, 214, 140);
-    static final int WARN = Color.rgb(255, 203, 107);
-    static final int ERROR = Color.rgb(255, 138, 128);
-    /** The drawer's panel: a little lighter than the surface, mostly opaque, so it reads over any screen. */
-    static final int PANEL = Color.argb(242, 28, 33, 41);
+    /** The screen, its title, a row's text and its second line, and the page names on the left. */
+    static int BG, TITLE, TEXT, TEXT2, RAIL;
+    /** Ticks and radio dots, and accent-coloured text (the open page's name), and a tick on ACCENT. */
+    static int ACCENT, ACCENT_TEXT, ON_ACCENT;
+    /** The lines between rows, a chosen row, a row being pressed, an unticked box or empty radio ring. */
+    static int DIVIDER, SELECTED, PRESSED, CONTROL_OFF;
+    /** The rounded buttons. */
+    static int BUTTON, BUTTON_PRESSED, BUTTON_LINE, BUTTON_TEXT;
+    /** The drawer's card and its edge. */
+    static int PANEL, PANEL_LINE;
+    static int OK, WARN, ERROR;
+    /** Which colours are set now. */
+    static boolean night;
+
+    static {
+        palette(true);
+    }
 
     private Ui() {}
+
+    static void palette(boolean isNight) {
+        night = isNight;
+        if (isNight) {
+            BG = Color.rgb(2, 6, 10);
+            TITLE = Color.WHITE;
+            TEXT = Color.WHITE;
+            TEXT2 = Color.rgb(163, 166, 169);
+            RAIL = Color.rgb(163, 166, 169);
+            ACCENT = Color.rgb(42, 214, 253);
+            ACCENT_TEXT = Color.rgb(42, 214, 253);
+            ON_ACCENT = Color.rgb(0, 20, 28);
+            DIVIDER = Color.rgb(22, 29, 34);
+            SELECTED = Color.rgb(12, 22, 34);
+            PRESSED = Color.rgb(20, 34, 46);
+            CONTROL_OFF = Color.rgb(106, 112, 119);
+            BUTTON = Color.rgb(26, 34, 41);
+            BUTTON_PRESSED = Color.rgb(42, 55, 67);
+            BUTTON_LINE = Color.rgb(42, 52, 61);
+            BUTTON_TEXT = Color.WHITE;
+            PANEL = Color.rgb(12, 22, 34);
+            PANEL_LINE = Color.rgb(36, 49, 59);
+            OK = Color.rgb(108, 214, 140);
+            WARN = Color.rgb(255, 203, 107);
+            ERROR = Color.rgb(255, 138, 128);
+        } else {
+            BG = Color.rgb(240, 240, 240);
+            TITLE = Color.rgb(70, 91, 85);
+            TEXT = Color.rgb(46, 63, 61);
+            TEXT2 = Color.rgb(80, 99, 95);
+            RAIL = Color.rgb(80, 99, 95);
+            ACCENT = Color.rgb(8, 130, 180);
+            ACCENT_TEXT = Color.rgb(0, 100, 152);
+            ON_ACCENT = Color.WHITE;
+            DIVIDER = Color.rgb(217, 221, 220);
+            SELECTED = Color.rgb(224, 236, 236);
+            PRESSED = Color.rgb(214, 229, 229);
+            CONTROL_OFF = Color.rgb(113, 123, 120);
+            BUTTON = Color.rgb(228, 231, 230);
+            BUTTON_PRESSED = Color.rgb(211, 217, 215);
+            BUTTON_LINE = Color.rgb(201, 207, 205);
+            BUTTON_TEXT = Color.rgb(46, 63, 61);
+            PANEL = Color.rgb(250, 250, 250);
+            PANEL_LINE = Color.rgb(201, 207, 205);
+            OK = Color.rgb(27, 120, 60);
+            WARN = Color.rgb(140, 85, 0);
+            ERROR = Color.rgb(186, 26, 26);
+        }
+    }
+
+    /**
+     * The car's display is in night mode: Android's own night flag, as the car's launcher reads it for
+     * its night icons (and HMG-API for mods' night tiles).
+     */
+    static boolean carNight(Configuration c) {
+        return c != null && (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Night or day colours for this theme choice (Prefs.theme) and the car's display now. */
+    static boolean nightFor(Context c, String theme) {
+        return Prefs.night(theme, carNight(c.getResources().getConfiguration()));
+    }
 
     static float density(Context c) {
         return c.getResources().getDisplayMetrics().density;
@@ -42,6 +110,11 @@ final class Ui {
 
     static int dp(Context c, float v) {
         return (int) (v * density(c) + 0.5f);
+    }
+
+    /** A line as thin as the screen can draw it well: one pixel on the car (density 1.5), two on a denser screen. */
+    static int hairline(Context c) {
+        return Math.max(1, (int) density(c));
     }
 
     static GradientDrawable round(int color, float radiusPx) {
@@ -66,6 +139,29 @@ final class Ui {
         return s;
     }
 
+    /** A list row's background: tinted when it is the chosen one, darker while pressed. */
+    static Drawable row(boolean selected) {
+        Drawable n = new GradientDrawable();
+        ((GradientDrawable) n).setColor(selected ? SELECTED : Color.TRANSPARENT);
+        GradientDrawable p = new GradientDrawable();
+        p.setColor(PRESSED);
+        return states(n, p, n);
+    }
+
+    /** A rounded button's background, with its thin edge. */
+    static Drawable button(Context c) {
+        float r = dp(c, 8);
+        int line = hairline(c);
+        return states(outlined(BUTTON, BUTTON_LINE, line, r), outlined(BUTTON_PRESSED, BUTTON_LINE, line, r), null);
+    }
+
+    /** A line between rows, or (in a horizontal layout) between columns. */
+    static View divider(Context c) {
+        View v = new View(c);
+        v.setBackgroundColor(DIVIDER);
+        return v;
+    }
+
     static TextView text(Context c, String s, float sp, int color, boolean bold) {
         TextView t = new TextView(c);
         t.setText(s);
@@ -83,44 +179,13 @@ final class Ui {
         return t;
     }
 
-    static final int FILLED = 0, TONAL = 1, OUTLINED = 2, TEXT = 3;
-
-    /** A Material-style button (a TextView with a rounded background), at least 56 dp high for a car's touch screen. */
-    static TextView button(Context c, String label, int style, View.OnClickListener l) {
-        TextView b = text(c, label, 18, ON_SURFACE, true);
-        float r = dp(c, 24);
-        int sw = dp(c, 1.5f);
-        Drawable n, p, d;
-        switch (style) {
-        case FILLED:
-            n = round(PRIMARY, r);
-            p = round(Color.rgb(130, 214, 250), r);
-            d = round(SURFACE_TOP, r);
-            b.setTextColor(ON_PRIMARY);
-            break;
-        case TONAL:
-            n = round(PRIMARY_CONTAINER, r);
-            p = round(Color.rgb(22, 86, 116), r);
-            d = round(SURFACE_HI, r);
-            b.setTextColor(ON_PRIMARY_CONTAINER);
-            break;
-        case OUTLINED:
-            n = outlined(Color.TRANSPARENT, OUTLINE, sw, r);
-            p = outlined(SURFACE_HI, OUTLINE, sw, r);
-            d = outlined(Color.TRANSPARENT, SURFACE_HI, sw, r);
-            b.setTextColor(PRIMARY);
-            break;
-        default:
-            n = round(Color.TRANSPARENT, r);
-            p = round(SURFACE_HI, r);
-            d = round(Color.TRANSPARENT, r);
-            b.setTextColor(PRIMARY);
-            break;
-        }
-        b.setBackground(states(n, p, d));
+    /** A rounded button with words on it (a TextView), 52 dp high at least for a car's touch screen. */
+    static TextView button(Context c, String label, View.OnClickListener l) {
+        TextView b = line(c, label, 20, BUTTON_TEXT, false);
+        b.setBackground(button(c));
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(c, 22), 0, dp(c, 22), 0);
-        b.setMinHeight(dp(c, 56));
+        b.setMinHeight(dp(c, 52));
         b.setMinWidth(dp(c, 96));
         b.setClickable(true);
         b.setOnClickListener(l);

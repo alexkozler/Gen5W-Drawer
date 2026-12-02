@@ -18,6 +18,8 @@
     <string name="set_up">위로 이동</string>
     <string name="set_down">아래로 이동</string>
     <string name="set_refresh">새로고침</string>
+    <string name="set_back">뒤로</string>
+    <string name="set_count">서랍에 있는 바로가기: %1$s/%2$s개</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">당겨 내릴 위치</string>
@@ -25,16 +27,33 @@
     <string name="set_area_center">가운데</string>
     <string name="set_area_right">오른쪽</string>
     <string name="set_area_full">가장자리 전체</string>
+    <string name="set_area_left_more">위쪽 가장자리의 왼쪽 3분의 1</string>
+    <string name="set_area_center_more">위쪽 가장자리의 가운데 3분의 1</string>
+    <string name="set_area_right_more">위쪽 가장자리의 오른쪽 3분의 1</string>
+    <string name="set_area_full_more">위쪽 가장자리 전체</string>
+    <string name="set_area_info">위쪽 가장자리의 이 부분에서 아래로 쓸어내리세요. 이곳을 누르면 서랍으로 전달되므로, 화면에서 누를 것이 없는 곳에 두세요.</string>
     <string name="set_area_size">당기는 영역</string>
     <string name="set_area_thin">얇게</string>
     <string name="set_area_normal">보통</string>
     <string name="set_area_wide">넓게</string>
+    <string name="set_area_px">%1$s dp(%2$s픽셀)</string>
+    <string name="set_area_size_info">위쪽 가장자리를 따라 있는 띠의 높이입니다. 얇을수록 아래 화면의 터치를 덜 가로챕니다.</string>
     <string name="set_handle">당길 위치에 막대 표시</string>
     <string name="set_on">서랍 켜기</string>
+    <string name="set_theme">색상</string>
+    <string name="set_theme_auto">자동</string>
+    <string name="set_theme_day">주간</string>
+    <string name="set_theme_night">야간</string>
+    <string name="set_theme_auto_more">차량 화면의 주간/야간 모드를 따릅니다</string>
+    <string name="set_theme_day_more">항상 밝은 색상</string>
+    <string name="set_theme_night_more">항상 어두운 색상</string>
+    <string name="set_car_day">지금 차량 화면은 주간 모드입니다.</string>
+    <string name="set_car_night">지금 차량 화면은 야간 모드입니다.</string>
     <string name="set_try">서랍 열기</string>
 
     <!-- settings: status -->
     <string name="set_status">상태</string>
+    <string name="set_status_info">로그를 USB에 저장하면 USB 메모리에 DRAWER 폴더가 만들어지고, 로그와 설치된 항목 목록이 저장됩니다. 개인 정보는 들어 있지 않습니다.</string>
     <string name="st_running">서랍이 준비되었습니다</string>
     <string name="st_off">서랍이 꺼져 있습니다</string>
     <string name="st_no_overlay">서랍을 다른 화면 위에 표시할 수 없습니다: %1$s</string>

@@ -17,6 +17,8 @@ Use
   edge the pull area is (left, middle, right or the whole edge) and how tall
   it is. A tap that lands on the pull area itself goes to the drawer, not to
   the screen underneath, so it is kept thin.
+- Colours (in the settings): Auto follows the car's day and night display,
+  light by day and dark at night. Day or Night keeps it as it says.
 - A package that brings no picture of its own gets a coloured circle with
   its first letter. The colour comes from its name, so it is always the same.
 - Save logs to USB (in the settings) writes a DRAWER/ folder to the stick

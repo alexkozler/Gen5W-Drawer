@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.os.IBinder;
@@ -57,6 +58,8 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     private boolean stripBlocked;
     private Camera camera;
     private Prefs prefs = new Prefs();
+    /** Whether the windows are in the night colours (Ui.palette). */
+    private boolean painted;
     private Catalog.Result catalog;
     private final List<Entry> shown = new ArrayList<Entry>();
 
@@ -109,6 +112,9 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         guard();
         writePid();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        // the car's day or night until the settings are read (apply() then follows their choice)
+        painted = Ui.nightFor(this, prefs.theme);
+        Ui.palette(painted);
         shade = new Shade(this, this);
         strip = new PullStrip(this, this);
         camera = new Camera(this, this);
@@ -216,6 +222,14 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         super.onDestroy();
     }
 
+    /** The car switched its display between day and night (Android's night flag), among other things: follow it. */
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        DLog.i("configuration changed: car display " + (Ui.carNight(c) ? "night" : "day"));
+        apply();
+    }
+
     @Override
     public IBinder onBind(Intent i) {
         return null;
@@ -226,6 +240,15 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     /** The settings or the list changed: fill the card, put the pull area where the settings say. */
     private void apply() {
         if (!running) return;
+        boolean night = Ui.nightFor(this, prefs.theme);
+        Ui.palette(night);
+        if (night != painted) {
+            painted = night;
+            DLog.i("colours: " + (night ? "night" : "day") + " (choice " + prefs.theme + ", car display "
+                    + (Ui.carNight(getResources().getConfiguration()) ? "night" : "day") + ")");
+            shade.paint();
+            strip.invalidate();
+        }
         shown.clear();
         List<Drawable> icons = new ArrayList<Drawable>();
         if (catalog != null) {

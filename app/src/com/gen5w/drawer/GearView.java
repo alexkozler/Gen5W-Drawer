@@ -7,8 +7,8 @@ import android.graphics.Path;
 import android.view.View;
 
 /**
- * The settings cog, drawn (the car's fonts may not have a gear character): eight teeth round a ring.
- * The view is the touch target (at least 48 dp); the gear is drawn in its middle.
+ * The settings cog on a rounded button, drawn (the car's fonts may not have a gear character): eight
+ * teeth round a ring. The view is the touch target; the gear is drawn in its middle.
  */
 final class GearView extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -18,10 +18,16 @@ final class GearView extends View {
     GearView(Context c, float sizeDp, int color) {
         super(c);
         this.sizeDp = sizeDp;
-        p.setColor(color);
         p.setStyle(Paint.Style.FILL);
         setClickable(true);
-        setBackground(Ui.states(Ui.round(0, Ui.dp(c, 24)), Ui.round(Ui.SURFACE_TOP, Ui.dp(c, 24)), null));
+        paint(color);
+    }
+
+    /** Its colour, and the button under it in the colours set now (Ui.palette). */
+    void paint(int color) {
+        p.setColor(color);
+        setBackground(Ui.button(getContext()));
+        invalidate();
     }
 
     @Override

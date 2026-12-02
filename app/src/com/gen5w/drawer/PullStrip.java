@@ -38,7 +38,6 @@ final class PullStrip extends View {
         super(c);
         this.puller = puller;
         slop = Ui.dp(c, 6);
-        p.setColor(Ui.ON_SURFACE_VAR);
         setContentDescription(c.getString(R.string.drawer_title));
     }
 
@@ -53,6 +52,8 @@ final class PullStrip extends View {
         float d = Ui.density(getContext());
         float w = 64 * d, h = Math.min(4 * d, getHeight() * 0.5f);
         bar.set((getWidth() - w) / 2f, (getHeight() - h) / 2f, (getWidth() + w) / 2f, (getHeight() + h) / 2f);
+        // in the colours set now (day or night: DrawerService redraws it after a change)
+        p.setColor(Ui.TEXT2);
         p.setAlpha(110);
         c.drawRoundRect(bar, h / 2, h / 2, p);
     }

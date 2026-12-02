@@ -15,18 +15,21 @@ import java.util.Map;
  *   area_dp=10                          (how far down from the top edge a pull may start)
  *   handle=0 | 1                        (a faint bar shows where to pull)
  *   on=1 | 0                            (the pull area is there at all)
+ *   theme=auto | day | night            (colours: auto follows the car's day/night display)
  */
 final class Prefs {
     /** The most shortcuts in the drawer. */
     static final int MAX = 6;
     static final String[] AREAS = {"left", "center", "right", "full"};
     static final int AREA_DP_MIN = 6, AREA_DP_MAX = 24, AREA_DP_DEFAULT = 10;
+    static final String[] THEMES = {"auto", "day", "night"};
 
     final List<String> shortcuts = new ArrayList<String>();
     String area = "center";
     int areaDp = AREA_DP_DEFAULT;
     boolean handle = false;
     boolean on = true;
+    String theme = "auto";
     /** Lines this version does not know, kept as they were. */
     private final Map<String, String> rest = new LinkedHashMap<String, String>();
 
@@ -55,6 +58,8 @@ final class Prefs {
                 p.handle = v.equals("1");
             } else if (k.equals("on")) {
                 p.on = !v.equals("0");
+            } else if (k.equals("theme")) {
+                for (String t : THEMES) if (t.equals(v)) p.theme = v;
             } else {
                 p.rest.put(k, v);
             }
@@ -70,8 +75,16 @@ final class Prefs {
         sb.append("\narea_dp=").append(areaDp);
         sb.append("\nhandle=").append(handle ? 1 : 0);
         sb.append("\non=").append(on ? 1 : 0);
+        sb.append("\ntheme=").append(theme);
         for (Map.Entry<String, String> e : rest.entrySet()) sb.append('\n').append(e.getKey()).append('=').append(e.getValue());
         return sb.append('\n').toString();
+    }
+
+    /** Night colours for a theme choice: "day" and "night" as they say, anything else as the car's display (carNight). */
+    static boolean night(String theme, boolean carNight) {
+        if ("day".equals(theme)) return false;
+        if ("night".equals(theme)) return true;
+        return carNight;
     }
 
     /** Adds a shortcut at the end; false when the drawer is full or it is already there. */

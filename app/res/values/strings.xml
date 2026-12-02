@@ -22,6 +22,8 @@
     <string name="set_up">Move up</string>
     <string name="set_down">Move down</string>
     <string name="set_refresh">Refresh</string>
+    <string name="set_back">Back</string>
+    <string name="set_count">In the drawer: %1$s of %2$s</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Pull down from</string>
@@ -29,16 +31,33 @@
     <string name="set_area_center">Middle</string>
     <string name="set_area_right">Right</string>
     <string name="set_area_full">Whole edge</string>
+    <string name="set_area_left_more">The left third of the top edge</string>
+    <string name="set_area_center_more">The middle third of the top edge</string>
+    <string name="set_area_right_more">The right third of the top edge</string>
+    <string name="set_area_full_more">All of the top edge</string>
+    <string name="set_area_info">Swipe down from this part of the top edge. A tap on it goes to the drawer, so keep it where your screens have nothing to tap.</string>
     <string name="set_area_size">Pull area</string>
     <string name="set_area_thin">Thin</string>
     <string name="set_area_normal">Normal</string>
     <string name="set_area_wide">Wide</string>
+    <string name="set_area_px">%1$s dp (%2$s pixels)</string>
+    <string name="set_area_size_info">How tall the strip along the top edge is. A thinner one takes fewer taps from the screen under it.</string>
     <string name="set_handle">Show a bar where to pull</string>
     <string name="set_on">Drawer on</string>
+    <string name="set_theme">Colours</string>
+    <string name="set_theme_auto">Auto</string>
+    <string name="set_theme_day">Day</string>
+    <string name="set_theme_night">Night</string>
+    <string name="set_theme_auto_more">Follows the car\'s day and night display</string>
+    <string name="set_theme_day_more">Always the light colours</string>
+    <string name="set_theme_night_more">Always the dark colours</string>
+    <string name="set_car_day">The car\'s display is in day mode now.</string>
+    <string name="set_car_night">The car\'s display is in night mode now.</string>
     <string name="set_try">Open the drawer</string>
 
     <!-- settings: status -->
     <string name="set_status">Status</string>
+    <string name="set_status_info">Save logs to USB writes a DRAWER folder to the stick with the logs and what was found installed. Nothing personal is in it.</string>
     <string name="st_running">Drawer is ready</string>
     <string name="st_off">Drawer is off</string>
     <string name="st_no_overlay">The drawer could not be shown over other screens: %1$s</string>

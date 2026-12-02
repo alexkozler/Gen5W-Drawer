@@ -52,7 +52,10 @@ final class Shade extends FrameLayout {
     private final View scrim;
     final LinearLayout card;
     private final LinearLayout row;
-    private final TextView empty;
+    private final TextView empty, title;
+    private final GearView gear;
+    private final View handle, line;
+    private final GradientDrawable bg;
     private final int slop;
     private final float density;
     private float pull;
@@ -73,46 +76,44 @@ final class Shade extends FrameLayout {
 
         card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Ui.PANEL);
-        float r = Ui.dp(c, 28);
+        bg = new GradientDrawable();
+        float r = Ui.dp(c, 12);
         // rounded at the bottom only: it comes out of the top edge
         bg.setCornerRadii(new float[] {0, 0, 0, 0, r, r, r, r});
-        bg.setStroke(Ui.dp(c, 1), Ui.OUTLINE);
         card.setBackground(bg);
-        card.setPadding(Ui.dp(c, 20), Ui.dp(c, 8), Ui.dp(c, 12), Ui.dp(c, 10));
+        card.setPadding(Ui.dp(c, 16), 0, Ui.dp(c, 16), Ui.dp(c, 10));
         card.setClickable(true); // (a tap on the card between tiles does not close it)
 
-        // top line: the title on the left, the cog in the corner
-        LinearLayout top = new LinearLayout(c);
-        top.setOrientation(LinearLayout.HORIZONTAL);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = Ui.line(c, L.s(R.string.drawer_title), 16, Ui.ON_SURFACE_VAR, true);
-        top.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        GearView gear = new GearView(c, 26, Ui.ON_SURFACE_VAR);
+        // top line, kept low: the title in the middle, the cog's button in the corner, a line under them
+        FrameLayout top = new FrameLayout(c);
+        title = Ui.line(c, L.s(R.string.drawer_title), 20, Ui.TEXT, false);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(Ui.dp(c, 64), 0, Ui.dp(c, 64), 0);
+        top.addView(title, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        gear = new GearView(c, 24, Ui.BUTTON_TEXT);
         gear.setContentDescription(L.s(R.string.drawer_settings));
         gear.setOnClickListener(new OnClickListener() {
             public void onClick(View v) {
                 Shade.this.host.settings();
             }
         });
-        int g = Ui.dp(c, 52);
-        top.addView(gear, new LinearLayout.LayoutParams(g, g));
-        card.addView(top, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        top.addView(gear, new LayoutParams(Ui.dp(c, 56), Ui.dp(c, 40), Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        card.addView(top, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(c, 44)));
+        line = Ui.divider(c);
+        card.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.hairline(c)));
 
         row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
         card.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        empty = Ui.text(c, L.s(R.string.drawer_empty), 18, Ui.ON_SURFACE_VAR, false);
+        empty = Ui.text(c, L.s(R.string.drawer_empty), 18, Ui.TEXT2, false);
         empty.setGravity(Gravity.CENTER);
         empty.setPadding(Ui.dp(c, 16), Ui.dp(c, 30), Ui.dp(c, 16), Ui.dp(c, 30));
         card.addView(empty, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         // the handle: shows the card can be pushed back up
-        View handle = new View(c);
-        handle.setBackground(Ui.round(Ui.ON_SURFACE_VAR, Ui.dp(c, 3)));
+        handle = new View(c);
         handle.setAlpha(0.6f);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(Ui.dp(c, 56), Ui.dp(c, 5));
         hl.gravity = Gravity.CENTER_HORIZONTAL;
@@ -120,7 +121,21 @@ final class Shade extends FrameLayout {
         card.addView(handle, hl);
 
         addView(card, new LayoutParams(Ui.dp(c, CARD_MIN_DP), LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        paint();
         setPull(0);
+    }
+
+    /** The card in the colours set now (Ui.palette); the tiles take them when fill() makes them again. */
+    void paint() {
+        Context c = getContext();
+        bg.setColor(Ui.PANEL);
+        bg.setStroke(Ui.hairline(c), Ui.PANEL_LINE);
+        title.setTextColor(Ui.TEXT);
+        gear.paint(Ui.BUTTON_TEXT);
+        line.setBackgroundColor(Ui.DIVIDER);
+        empty.setTextColor(Ui.TEXT2);
+        handle.setBackground(Ui.round(Ui.TEXT2, Ui.dp(c, 3)));
+        card.invalidate();
     }
 
     /** Puts the shortcuts in the card (icons: one per entry, same order) and lines it up with the pull area. */
