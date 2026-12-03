@@ -56,7 +56,17 @@ done
 
 B=$HERE/build
 rm -rf "$B"
-mkdir -p "$B/classes" "$B/dex" "$B/res" "$B/tool"
+mkdir -p "$B/classes" "$B/dex" "$B/res" "$B/tool" "$B/icons"
+
+# the icons: the committed favicon and launcher icons must be what tools/icon/make_favicon.py draws
+# (after changing it, run it with pkg/favicon.png --app app/res, in this build's container); HMG-API's
+# tiles are drawn here for the mod
+python3 "$HERE/tools/icon/make_favicon.py" "$B/icons/favicon.png" --app "$B/icons/res" --hmgapi "$B/icons/hmgapi"
+for f in pkg/favicon.png:favicon.png app/res/drawable-mdpi/ic_launcher.png:res/drawable-mdpi/ic_launcher.png \
+         app/res/drawable-hdpi/ic_launcher.png:res/drawable-hdpi/ic_launcher.png \
+         app/res/drawable-xhdpi/ic_launcher.png:res/drawable-xhdpi/ic_launcher.png; do
+    cmp -s "$HERE/${f%%:*}" "$B/icons/${f#*:}" || { echo "${f%%:*} is not what tools/icon/make_favicon.py draws: run it again (see build.sh)"; exit 1; }
+done
 
 echo "== app"
 $AAPT2 compile --dir "$HERE/app/res" -o "$B/res/res.zip"
@@ -125,7 +135,7 @@ mkdir -p "$M/app" "$M/bin" "$M/icons"
 cp "$HERE/hmgapi/mod.json" "$HERE/hmgapi/settings.json" "$M/"
 cp "$B/Drawer.apk" "$M/app/"
 cp "$HERE/pkg/bin/keep.sh" "$M/bin/"
-python3 "$HERE/tools/icon/make_favicon.py" "$B/favicon-check.png" --hmgapi "$M/icons"
+cp "$B/icons/hmgapi/"*.png "$M/icons/"
 python3 "$HERE/tests/meta/check_mod.py" "$M"
 find "$M" -type d -exec chmod 755 {} +
 find "$M" -type f -exec chmod 644 {} +

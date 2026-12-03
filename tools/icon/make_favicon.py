@@ -1,57 +1,80 @@
 #!/usr/bin/env python3
-"""The drawer's icon, in EQ Engine's colours (app/src/com/gen5w/drawer/Ui.java): a dark rounded
-square with a panel pulled down from its top edge, holding three round shortcut icons, and the
-panel's handle below them.
+"""The drawer's icon: the car's wide screen, lit, with the drawer pulled down from its top edge inside
+it (three round shortcuts and the drawer's handle), on a dark rounded square. The colours are EQ
+Engine's (app/src/com/gen5w/drawer/Ui.java): the drawer as it looks in the car, the screen in the
+accent blue.
 
-Written at 192 x 192 for NEMESIS (descriptor 1.2 `favicon`; NEMESIS Manager decodes it down to about
-96 px) and, with --app <res dir>, as the app's launcher icon in mdpi/hdpi/xhdpi sizes.
+Written at 192 x 192 for NEMESIS (descriptor 1.2 `favicon`, also the icon of NEMESIS 1.17.3's
+launcher shortcuts) and, with --app <res dir>, as the app's launcher icon in mdpi/hdpi/xhdpi sizes.
 Drawn 4x larger and scaled down, for smooth edges.
-With --hmgapi <dir>, also HMG-API's four menu-tile pictures (icon, icon_night, icon_disabled, icon_disabled_night).
+With --hmgapi <dir>, also HMG-API's four menu-tile pictures (icon, icon_night, icon_disabled,
+icon_disabled_night): the same picture as one shape.
 Usage: make_favicon.py <out.png> [--app <app/res>] [--hmgapi <dir>]
 """
 import os
 import sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 SS = 4
-SURFACE = (24, 29, 36)
-OUTLINE = (52, 61, 73)
-PANEL = (43, 50, 61)
-PRIMARY = (79, 195, 247)
+SQUARE_TOP, SQUARE_BOTTOM = (30, 37, 47), (15, 19, 25)
+RIM = (58, 68, 82)
+BEZEL = (8, 10, 14)
+GLASS_TOP, GLASS_BOTTOM = (41, 121, 196), (79, 195, 247)
+PANEL = (36, 43, 53)
 HANDLE = (156, 166, 178)
 # three of the stand-in colours (Letter.COLORS): orange, blue, green
-DOTS = [(239, 108, 0), (30, 136, 229), (56, 142, 60)]
-WHITE = (255, 255, 255)
+DOTS = [(239, 108, 0), (30, 136, 229), (67, 160, 71)]
+
+
+def vgrad(size, top, bottom):
+    w, h = size
+    g = Image.new("RGBA", (1, h))
+    for y in range(h):
+        t = y / float(max(1, h - 1))
+        g.putpixel((0, y), tuple(int(round(top[k] + (bottom[k] - top[k]) * t)) for k in range(3)) + (255,))
+    return g.resize((w, h))
+
+
+def rounded_mask(size, box, r):
+    m = Image.new("L", size, 0)
+    ImageDraw.Draw(m).rounded_rectangle(box, radius=r, fill=255)
+    return m
 
 
 def draw(size):
     w = size * SS
     im = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    # the icon's own square
+    pad = int(w * 0.03)
+    sq = [pad, pad, w - pad - 1, w - pad - 1]
+    im.paste(vgrad((w, w), SQUARE_TOP, SQUARE_BOTTOM), (0, 0), rounded_mask((w, w), sq, int(w * 0.22)))
     d = ImageDraw.Draw(im)
-    pad = int(w * 0.04)
-    d.rounded_rectangle([pad, pad, w - pad, w - pad], radius=int(w * 0.20), fill=SURFACE, outline=OUTLINE,
-                        width=max(1, int(w * 0.012)))
-    # the panel, pulled down from the top edge
-    top, bottom = pad, int(w * 0.66)
-    left, right = int(w * 0.12), int(w * 0.88)
-    d.rounded_rectangle([left, top - int(w * 0.1), right, bottom], radius=int(w * 0.10), fill=PANEL)
-    # three round shortcuts
-    r = int(w * 0.095)
-    cy = int(w * 0.36)
+    d.rounded_rectangle(sq, radius=int(w * 0.22), outline=RIM, width=max(1, int(w * 0.012)))
+    # the screen: its bezel, then the glass inside it
+    sx0, sx1, sy0, sy1 = int(w * 0.07), int(w * 0.93), int(w * 0.27), int(w * 0.73)
+    d.rounded_rectangle([sx0, sy0, sx1, sy1], radius=int(w * 0.07), fill=BEZEL, outline=RIM, width=max(1, int(w * 0.01)))
+    b = int(w * 0.035)
+    gx0, gy0, gx1, gy1 = sx0 + b, sy0 + b, sx1 - b, sy1 - b
+    glass = Image.new("RGBA", (w, w))
+    glass.paste(vgrad((gx1 - gx0, gy1 - gy0), GLASS_TOP, GLASS_BOTTOM), (gx0, gy0))
+    # the drawer, down from the glass's top edge, and its shadow on the glass
+    dx0, dx1 = int(w * 0.27), int(w * 0.73)
+    dy0, dy1 = gy0 - int(w * 0.05), gy0 + int(w * 0.235)
+    dr = int(w * 0.05)
+    shadow = Image.new("L", (w, w), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle([dx0, dy0, dx1, dy1 + int(w * 0.02)], radius=dr, fill=150)
+    glass.paste((0, 0, 0, 255), (0, 0), shadow.filter(ImageFilter.GaussianBlur(w * 0.02)))
+    gd = ImageDraw.Draw(glass)
+    gd.rounded_rectangle([dx0, dy0, dx1, dy1], radius=dr, fill=PANEL)
+    r = int(w * 0.042)
+    cy = gy0 + int(w * 0.095)
     for i, col in enumerate(DOTS):
-        cx = int(w * (0.30 + 0.20 * i))
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
-    # the handle
-    hw, hh = int(w * 0.16), max(2, int(w * 0.028))
-    hy = int(w * 0.56)
-    d.rounded_rectangle([w // 2 - hw, hy - hh, w // 2 + hw, hy + hh], radius=hh, fill=HANDLE)
-    # the finger's pull: an arrow below the panel
-    ax, ay0, ay1 = w // 2, int(w * 0.72), int(w * 0.86)
-    lw = max(2, int(w * 0.035))
-    d.line([ax, ay0, ax, ay1], fill=PRIMARY, width=lw)
-    a = int(w * 0.06)
-    d.line([ax - a, ay1 - a, ax, ay1], fill=PRIMARY, width=lw)
-    d.line([ax + a, ay1 - a, ax, ay1], fill=PRIMARY, width=lw)
+        cx = int(w * (0.375 + 0.125 * i))
+        gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+    hw, hh = int(w * 0.07), max(2, int(w * 0.014))
+    hy = dy1 - int(w * 0.05)
+    gd.rounded_rectangle([w // 2 - hw, hy - hh, w // 2 + hw, hy + hh], radius=hh, fill=HANDLE)
+    im.paste(glass, (0, 0), rounded_mask((w, w), [gx0, gy0, gx1, gy1], int(w * 0.04)))
     return im.resize((size, size), Image.LANCZOS)
 
 
@@ -65,23 +88,27 @@ GREY = "#62797f"
 
 
 def glyph_mask():
-    """The drawer as one shape: a panel hanging from the top with three round shortcuts and a handle cut
-    out of it, and an arrow below it. White is the shape; 99 x 99, the shape GLYPH px across, centred."""
+    """The icon as one shape: the screen as an outline, and the drawer hanging from its top edge with
+    three round shortcuts and the handle cut out of it. White is the shape; 99 x 99, the shape GLYPH
+    px across, centred."""
     w = GLYPH * SS
     m = Image.new("L", (w, w), 0)
     d = ImageDraw.Draw(m)
-    d.rounded_rectangle([0, 0, w - 1, int(w * 0.60)], radius=int(w * 0.13), fill=255)
-    r = int(w * 0.105)
+    y0, y1 = int(w * 0.19), int(w * 0.81)
+    t = int(w * 0.085)
+    d.rounded_rectangle([0, y0, w - 1, y1], radius=int(w * 0.14), fill=255)
+    d.rounded_rectangle([t, y0 + t, w - 1 - t, y1 - t], radius=int(w * 0.07), fill=0)
+    dx0, dx1 = int(w * 0.25), int(w * 0.75)
+    dy1 = y0 + t + int(w * 0.27)
+    d.rounded_rectangle([dx0, y0, dx1, dy1], radius=int(w * 0.07), fill=255)
+    r = int(w * 0.052)
+    cy = y0 + t + int(w * 0.115)
     for i in range(3):
-        cx, cy = int(w * (0.21 + 0.29 * i)), int(w * 0.27)
+        cx = int(w * (0.355 + 0.145 * i))
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=0)
-    hw, hh = int(w * 0.17), int(w * 0.03)
-    d.rounded_rectangle([w // 2 - hw, int(w * 0.49) - hh, w // 2 + hw, int(w * 0.49) + hh], radius=hh, fill=0)
-    lw = int(w * 0.10)
-    ax, ay0, ay1 = w // 2, int(w * 0.68), w - lw // 2 - 1
-    d.line([ax, ay0, ax, ay1 - lw // 3], fill=255, width=lw)
-    a = int(w * 0.17)
-    d.polygon([(ax - a, ay1 - a), (ax + a, ay1 - a), (ax, ay1)], fill=255)
+    hw, hh = int(w * 0.09), int(w * 0.022)
+    hy = dy1 - int(w * 0.07)
+    d.rounded_rectangle([w // 2 - hw, hy - hh, w // 2 + hw, hy + hh], radius=hh, fill=0)
     m = m.resize((GLYPH, GLYPH), Image.LANCZOS)
     tile = Image.new("L", (TILE, TILE), 0)
     off = (TILE - GLYPH) // 2

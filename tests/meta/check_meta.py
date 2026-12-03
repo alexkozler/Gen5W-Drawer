@@ -4,7 +4,7 @@ package that NEMESIS would refuse ("invalid package metadata") fails the build i
 Usage: check_meta.py <NEMESIS.data>"""
 import re, sys
 
-SHORT_MAX, DETAIL_MAX = 64, 256            # nemesis.h META_SHORT_MAX, META_DETAIL_MAX
+SHORT_MAX, DETAIL_MAX = 64, 256            # nemesis.h META_SHORT_MAX, META_DETAIL_MAX (changelog: SHORT_MAX too)
 SIZES = {"id": 96, "type": 80, "package-version": 32, "depends": 512, "os": 256, "models": 256}
 
 def parse(text):
@@ -45,20 +45,23 @@ get = lambda k: m.get(("nemesis", k))
 errs = []
 if not get("id"): errs.append("missing id")
 # (NEMESIS 1.17) a descriptor newer than the running NEMESIS reads is refused even with the risk
-# accepted; 1.2 is the newest one (1.16 reads 1.2 too, ignoring favicon)
+# accepted. 1.2 (favicon) is all this package needs, and 1.16.8 reads it too; 1.3 is only for
+# LivePatch fingerprint packs (NEMESIS's 05-Packages.md), which the drawer has none of
 ver = get("version") or "1.0"
 if not re.fullmatch(r"\d+(\.\d+)*", ver): errs.append("bad version=%s" % ver)
-elif [int(x) for x in ver.split(".")] + [0] * 3 > [1, 2] + [0] * (len(ver.split(".")) + 1): errs.append("version=%s is newer than NEMESIS 1.17 reads (1.2)" % ver)
+elif [int(x) for x in ver.split(".")] + [0] * 3 > [1, 2] + [0] * (len(ver.split(".")) + 1): errs.append("version=%s: the drawer needs no descriptor newer than 1.2 (1.3 is for LivePatch)" % ver)
 fav = get("favicon")
 if fav and (fav.startswith("/") or ".." in fav or "\\" in fav): errs.append("favicon must be a path inside the package: %s" % fav)
 pv = get("package-version")
 if pv and not re.fullmatch(r"\d+(\.\d+)*", pv): errs.append("package-version must be dotted numbers: %s" % pv)
 if get("short-desc") and len(get("short-desc")) > SHORT_MAX: errs.append("short-desc is %d characters (max %d)" % (len(get("short-desc")), SHORT_MAX))
 if get("detailed-desc") and len(get("detailed-desc")) > DETAIL_MAX: errs.append("detailed-desc is %d characters (max %d)" % (len(get("detailed-desc")), DETAIL_MAX))
+# changelog (NEMESIS 1.17.3, "What's new"): one line; older NEMESIS ignores it
+if get("changelog") and len(get("changelog")) > SHORT_MAX: errs.append("changelog is %d characters (max %d)" % (len(get("changelog")), SHORT_MAX))
 for k, cap in SIZES.items():
     v = get(k)
     if v and len(v.encode()) >= cap: errs.append("%s is too long (%d bytes, max %d)" % (k, len(v.encode()), cap - 1))
 if errs:
     sys.exit("NEMESIS.data would be refused: " + "; ".join(errs))
-print("NEMESIS.data ok: short-desc %d/%d, detailed-desc %d/%d characters" % (
-    len(get("short-desc") or ""), SHORT_MAX, len(get("detailed-desc") or ""), DETAIL_MAX))
+print("NEMESIS.data ok: short-desc %d/%d, detailed-desc %d/%d, changelog %d/%d characters" % (
+    len(get("short-desc") or ""), SHORT_MAX, len(get("detailed-desc") or ""), DETAIL_MAX, len(get("changelog") or ""), SHORT_MAX))
