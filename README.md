@@ -81,12 +81,13 @@ can show where it is.
 
 ## Which one to install
 
-| You have | Install |
+| To install with | Use |
 |---|---|
-| NEMESIS 1.16.8 or later, no HMG-API | `gen5w-drawer-stick-<version>.zip` |
+| NEMESIS 1.16.8 or later | `gen5w-drawer-stick-<version>.zip` |
 | HMG-API 1.1.0 or later | `gen5w-drawer-hmgapi-stick-<version>.zip` |
 
-Install one of them, not both. Each release has:
+Install one of them, not both. Only the HMG-API mod can open the drawer with a held button. Each
+release has:
 
 | File | What it is |
 |---|---|

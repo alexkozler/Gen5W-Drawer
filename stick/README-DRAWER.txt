@@ -65,7 +65,7 @@ Install with HMG-API (1.1.0 or later)
    with a Shortcut Drawer tile in the app menu (its settings), "Open the
    shortcut drawer" in the star key's list of actions, and a held star
    button opening it.
-Use one or the other, not both: with HMG-API, install the HMG-API mod.
+Install one of them, not both.
 
 Update
 NEMESIS: plug in the new version's stick and confirm. HMG-API: put the new
