@@ -5,6 +5,8 @@ the top edge of any screen (or up from the bottom edge, if you choose), Android 
 and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package, an
 [HMG-API](https://github.com/Open-HMG/HMG-API) mod, an app, or one of the car's own screens.
 
+![The drawer pulled down over the car's home screen, with three shortcuts: EQ Engine, NEMESIS Manager and HMG-API](docs/screenshots/drawer.png)
+
 It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
 same app.
 
@@ -56,6 +58,8 @@ same app.
 - **In Korean, French and Spanish** too, following the head unit's language. The translations were made
   by an AI and have not been checked by native speakers yet.
 
+![The settings' Shortcuts page: what can be added on the left, what is in the drawer on the right, with arrows to move each one](docs/screenshots/settings-shortcuts.png)
+
 ### It keeps out of the rear camera's way
 
 The drawer is an Android "system alert" window, over the app in front. It takes itself and its pull
@@ -72,6 +76,8 @@ The pull area is a strip 16 dp (24 pixels) deep along the top or bottom edge: a 
 to the drawer, not to the screen underneath. Put it where the screens you use have nothing to tap
 (Settings > Pull Area: the top or bottom edge, and its left, middle or right third or all of it). A bar
 can show where it is.
+
+![The settings' Pull Area page: the top or bottom edge, its left, middle or right third or all of it, and a picture of where the pull area is](docs/screenshots/settings-pull-area.png)
 
 ## Which one to install
 
