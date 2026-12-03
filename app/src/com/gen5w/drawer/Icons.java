@@ -1,6 +1,8 @@
 package com.gen5w.drawer;
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -13,8 +15,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * A shortcut's icon, best first: the package's own icon file (NEMESIS favicon, HMG-API mod icon),
- * the Android app's own launcher icon (when it has one), else the stand-in letter (Letter).
+ * A shortcut's icon, best first: the package's own icon file (NEMESIS favicon, HMG-API mod icon), a
+ * car screen's own icon, the Android app's own launcher icon (when it has one), else the stand-in letter
+ * (Letter).
  */
 final class Icons {
     /** NEMESIS shows the generic icon for anything bigger; so does the drawer. */
@@ -41,6 +44,8 @@ final class Icons {
             d = cache.get(k);
         } else {
             d = file(c, e.iconFile, sizePx);
+            // a car app's screens can each have their own icon
+            if (d == null && e.source == Entry.CAR) d = activity(c, e.component);
             if (d == null) d = app(c, e.pkg);
             cache.put(k, d);
         }
@@ -66,6 +71,20 @@ final class Icons {
             return b == null ? null : new BitmapDrawable(c.getResources(), b);
         } catch (Throwable t) {
             DLog.w("icon " + path + ": " + t);
+            return null;
+        }
+    }
+
+    /** The activity's own icon (else its app's), only when it has one. */
+    private static Drawable activity(Context c, String component) {
+        ComponentName cn = component == null ? null : ComponentName.unflattenFromString(component);
+        if (cn == null) return null;
+        try {
+            PackageManager pm = c.getPackageManager();
+            ActivityInfo ai = pm.getActivityInfo(cn, 0);
+            if (ai.getIconResource() == 0) return null;
+            return ai.loadIcon(pm);
+        } catch (Throwable t) {
             return null;
         }
     }

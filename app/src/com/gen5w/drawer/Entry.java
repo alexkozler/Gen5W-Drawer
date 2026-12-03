@@ -1,17 +1,20 @@
 package com.gen5w.drawer;
 
 /**
- * One thing the drawer can open: a NEMESIS package, an HMG-API mod's screen, or another app.
- * Pure Java (no Android classes), so tests/java runs it on a PC.
+ * One thing the drawer can open: a NEMESIS package, an HMG-API mod's screen, another app, or one of the
+ * car's own screens. Pure Java (no Android classes), so tests/java runs it on a PC.
  */
 final class Entry {
-    static final int NEMESIS = 0, HMGAPI = 1, APP = 2;
+    static final int NEMESIS = 0, HMGAPI = 1, APP = 2, CAR = 3;
 
-    /** Stable across updates and car starts; what settings.txt lists ("nemesis:eqengine", "hmgapi:<id>", "app:<component>"). */
+    /**
+     * Stable across updates and car starts; what settings.txt lists ("nemesis:eqengine", "hmgapi:<id>",
+     * "app:<component>", "car:<component>").
+     */
     final String key;
     final int source;
     final String name;
-    /** The package's own version ("0.8.5"), or "". */
+    /** The package's own version ("0.8.5"), or ""; for a car screen whose name repeats, which one it is (CarScreens). */
     final String version;
     /**
      * "package/class" of the one activity that opens it, started directly (fast) when Android has it and
@@ -62,7 +65,7 @@ final class Entry {
     static Entry missing(String key) {
         int c = key.indexOf(':');
         String kind = c < 0 ? "" : key.substring(0, c), rest = c < 0 ? key : key.substring(c + 1);
-        int source = kind.equals("nemesis") ? NEMESIS : kind.equals("hmgapi") ? HMGAPI : APP;
+        int source = kind.equals("nemesis") ? NEMESIS : kind.equals("hmgapi") ? HMGAPI : kind.equals("car") ? CAR : APP;
         int slash = rest.indexOf('/');
         String name = slash > 0 ? rest.substring(0, slash) : rest;
         return new Entry(key, source, name, "", null, null, false, null, null);

@@ -1,10 +1,10 @@
 {
   "id": "gen5w-drawer",
   "name": "Shortcut Drawer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "hmgapi": ">=1.1.0",
   "authors": ["alexkozler"],
-  "description": "A drawer you pull down from the top edge of any screen (or up from the bottom), Android Auto and CarPlay too, with up to 6 shortcuts to HMG-API mods, NEMESIS packages and apps.",
+  "description": "A drawer you pull down from the top edge of any screen (or up from the bottom), Android Auto and CarPlay too, with up to 6 shortcuts to HMG-API mods, NEMESIS packages, apps and car screens.",
   "repo": "https://github.com/alexkozler/Gen5W-Drawer",
   "apps": [
     {"apk": "app/Drawer.apk", "package": "com.gen5w.drawer"}
@@ -25,10 +25,14 @@
       {
         "id": "open",
         "title": "Open the shortcut drawer",
-        "activity": {"package": "com.gen5w.drawer", "class": "com.gen5w.drawer.OpenActivity"}
+        "broadcast": "com.gen5w.drawer.STAR"
       }
     ]
   },
+  "input": [
+    {"key": "custom", "press": "hold", "when": "settings.button=custom", "broadcast": "com.gen5w.drawer.HELD"},
+    {"key": "wheel_custom", "press": "hold", "when": "settings.button=wheel_custom", "broadcast": "com.gen5w.drawer.HELD"}
+  ],
   "services": [
     {"name": "keep", "script": "bin/keep.sh", "user": "root", "start": "android", "restart": false}
   ]

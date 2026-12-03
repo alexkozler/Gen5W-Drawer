@@ -21,6 +21,9 @@ set_area_right	954daa8b00	16f66ac24b	c73d793d93	13b8c9dde5
 set_area_right_more	454f0be0f6	7821936a60	52b3ff9d5c	2218b9ba33
 set_available	7c62a14244	dff02e081a	61af94f7be	61af94f7be
 set_back	b52b36b726	8411beea5e	e5befb1f96	0e715a72f6
+set_button_off	017647c38c	0fb255a169	0b91e11ca9	705a306a1b
+set_button_on	5cab584201	905f8742b3	dd1ae1e1e6	002c47b0ef
+set_button_taken	e52d9d15ac	aee818a6b6	5d0130902e	056744a6fc
 set_car_day	178da843d1	8cfa920b5a	29336c88e9	9a63f7963c
 set_car_night	0ffc6ed859	25783e847c	eaa50c4af6	9babb0b3d6
 set_close	02ac0dfe99	42d995e87e	26caf51382	652cabfb5c
@@ -42,6 +45,8 @@ set_edge_top_more	e9b057e481	ab3e0f9788	71c6cf34fe	8628625723
 set_full	79e5e6db96	f13463cd5d	b86c23b931	e56bbc3f51
 set_handle	a5ac5ec1b4	ae8f2e9a6e	05c8064f54	eefa05e5a9
 set_in_drawer	80b4c8f9cc	f2a6b5ffce	b2f4954100	d724f67466
+set_key_custom	ccf21adf51	e2fb9f6449	52ecf84175	2d393cafbf
+set_key_wheel_custom	2f57c9933b	afbcdb10ff	315530189c	f28fae3580
 set_logs	f096515177	8c442cb487	3655405ee3	de2f2969eb
 set_missing	6078b8d07e	e33ec1f650	05617d1e3e	83ad0417da
 set_none_found	25acd11192	4ab5456652	1eb9d3865e	b83c02cb51
@@ -50,6 +55,7 @@ set_part	bba0188545	edabd81c69	d2d0a71f26	08047be98f
 set_refresh	56e3badc4e	deb94acf38	9d3b2a7d8b	c725f8bffa
 set_remove	776ee449b3	36c9fdf160	00b23a5820	4e110518dc
 set_src_app	fc4a695f02	053d5241c7	b291beb879	c266c02269
+set_src_car	19c412f837	17efd7e1d4	b3961e6034	2eedd5067a
 set_src_hmgapi	4645baf7ca	1df58d1c87	7b823b8980	77f205fca4
 set_src_nemesis	4a01fe3891	61c2b3c78e	f0e1f74cab	e3be64bfa4
 set_status	bae7d5be70	2926977ba7	d3b28a2adb	87cf2a843e
@@ -64,7 +70,7 @@ set_theme_night_more	699cb73d32	74dc4b6ef3	99cd4d0aca	ea55c4a625
 set_try	8a711f98ef	4727bcdd63	dd83065f96	3148932526
 set_up	b4f57cd0cd	0de1511afe	dd1b79d91c	b3fc97a5c0
 st_crashed	d59e2e04c8	3fbb6a4f77	6b53a2504b	65eb0d1d4b
-st_found	c153ff616a	b1b6ec3107	2d86b79d4c	5ef984b7bb
+st_found	47a2bbc7bb	241ad8ea27	86bfdb1104	c41ac0ed3a
 st_no_hmgapi	cd0e85b731	26d6c99da7	18990a1967	d6a773d33f
 st_no_nemesis	b106756f18	e31810510d	e91d756716	ed00c1c778
 st_no_overlay	a66d67effb	4a4992412f	a08d0fa785	469691bbaa

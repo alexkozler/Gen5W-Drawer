@@ -18,6 +18,7 @@
     <string name="set_src_nemesis">NEMESIS 패키지</string>
     <string name="set_src_hmgapi">HMG-API 모드</string>
     <string name="set_src_app">앱</string>
+    <string name="set_src_car">차량 화면</string>
     <string name="set_missing">지금은 찾을 수 없음: 서랍에서 빼세요</string>
     <string name="set_add">서랍에 추가</string>
     <string name="set_remove">서랍에서 빼기</string>
@@ -43,6 +44,11 @@
     <string name="set_area_right_more">오른쪽 3분의 1</string>
     <string name="set_area_full_more">전부</string>
     <string name="set_area_info">당기는 영역을 누르면 아래 화면이 아니라 서랍으로 전달되므로, 화면에서 누를 것이 없는 곳에 두세요.</string>
+    <string name="set_button_on">%1$s을(를) 길게 눌러도 서랍을 열거나 닫을 수 있습니다. 버튼은 HMG-API 앱의 Mods, Shortcut Drawer, Settings에서 정합니다.</string>
+    <string name="set_button_off">서랍을 여는 버튼이 없습니다. HMG-API 앱의 Mods, Shortcut Drawer, Settings에서 정할 수 있습니다.</string>
+    <string name="set_button_taken">%1$s을(를) 길게 눌러도 서랍이 열리지 않습니다. 다른 HMG-API 모드가 이 버튼의 길게 누르기를 쓰고 있으며, 어느 모드인지는 HMG-API 앱에 나옵니다.</string>
+    <string name="set_key_custom">헤드 유닛의 별 버튼</string>
+    <string name="set_key_wheel_custom">스티어링 휠의 별 버튼</string>
     <string name="set_handle">당길 위치에 막대 표시</string>
 
     <!-- settings: auto close -->
@@ -74,7 +80,7 @@
     <string name="st_off">서랍이 꺼져 있습니다</string>
     <string name="st_no_overlay">서랍을 다른 화면 위에 표시할 수 없습니다: %1$s</string>
     <string name="st_crashed">서랍이 %1$s번 비정상 종료되어 헤드유닛을 다시 시작할 때까지 꺼져 있습니다. 로그를 USB에 저장해 알려 주세요.</string>
-    <string name="st_found">NEMESIS 패키지: %1$s · HMG-API: %2$s · 앱: %3$s</string>
+    <string name="st_found">NEMESIS 패키지: %1$s · HMG-API: %2$s · 앱: %3$s · 차량 화면: %4$s</string>
     <string name="st_no_nemesis">NEMESIS를 찾을 수 없습니다: 해당 패키지가 표시되지 않습니다.</string>
     <string name="st_no_root">NEMESIS 루트 권한이 응답하지 않았습니다: 일부 패키지가 빠졌을 수 있습니다.</string>
     <string name="st_no_hmgapi">HMG-API를 찾을 수 없습니다: 모드가 표시되지 않습니다.</string>

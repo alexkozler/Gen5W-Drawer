@@ -1,9 +1,9 @@
-Shortcut Drawer 0.2.0 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
+Shortcut Drawer 0.3.0 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
 ==================================================================================
 
 A drawer you pull down from the top edge of the screen (or up from the
 bottom edge), like the one on an Android phone, with up to 6 shortcuts:
-NEMESIS packages, HMG-API mods and apps.
+NEMESIS packages, HMG-API mods, apps and the car's own screens.
 It works over every screen, Android Auto and CarPlay included. The drawer
 and its pull area are taken away whenever the rear camera may be showing.
 Do everything below parked, never while reversing.
@@ -11,6 +11,11 @@ Do everything below parked, never while reversing.
 Use
 - Swipe down from the top edge of the screen, in the pull area (by default
   the middle third of the edge). A short flick opens it too.
+- With the HMG-API mod you can also hold the star button on the head unit
+  to open the drawer (or close it). A short press still does what the
+  car's star-key menu says. To use the steering wheel's star button
+  instead, or none: HMG-API app > Mods > Shortcut Drawer > Settings, then
+  Apply changes.
 - Tap a shortcut to open it. Tap outside the drawer, or push it back, to
   close it. Nobody touching it for 8 seconds closes it too.
 - The gear in the drawer's top right corner opens its settings:
@@ -29,6 +34,10 @@ Use
   those copies are left out, and a shortcut you had on one moves to
   HMG-API's own. Mods and packages with nothing to open (settings only, or
   ones that only change how something else works) are not listed.
+- The car's own screens are listed after the rest, marked "Car screen":
+  each screen of the car's apps that has a launcher icon, except popups,
+  ones with no name, and Android's developer tools. Where several share a
+  name, their second line says which. Try one parked before relying on it.
 - A package that brings no picture of its own gets a colored circle with
   its first letter. The color comes from its name, so it is always the same.
 - Save logs to USB (in the settings) writes a DRAWER/ folder to the stick
@@ -53,8 +62,9 @@ Install with HMG-API (1.1.0 or later)
    list; install mods only from authors you trust.
 3. Go back to the main screen and tap Apply changes, then restart the head
    unit (turn the car off and on again). From then on the drawer is there,
-   with a Shortcut Drawer tile in the app menu (its settings) and "Open the
-   shortcut drawer" in the star key's list of actions.
+   with a Shortcut Drawer tile in the app menu (its settings), "Open the
+   shortcut drawer" in the star key's list of actions, and a held star
+   button opening it.
 Use one or the other, not both: with HMG-API, install the HMG-API mod.
 
 Update

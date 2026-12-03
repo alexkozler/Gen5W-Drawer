@@ -3,7 +3,7 @@
 A pull-down drawer for Gen5W head units (Android 4.4), like the one on an Android phone: swipe down from
 the top edge of any screen (or up from the bottom edge, if you choose), Android Auto and CarPlay included,
 and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package, an
-[HMG-API](https://github.com/Open-HMG/HMG-API) mod or an app.
+[HMG-API](https://github.com/Open-HMG/HMG-API) mod, an app, or one of the car's own screens.
 
 It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
 same app.
@@ -18,16 +18,29 @@ same app.
 - **Pull it down** from the top edge of the screen, in the pull area: the middle third of the edge by
   default, or the left or right third, or the whole edge. Or choose the bottom edge, and pull it up
   (Settings > Pull Area). A short flick opens it too. Tap outside it, or push it back, to close it.
+- **Or hold a button** (the HMG-API mod only): holding the star button on the head unit opens the
+  drawer, or closes it when it is open. A short press of the star button still does what the car's
+  star-key menu says, and that menu has "Open the shortcut drawer" too. To use the steering wheel's star
+  button instead, or none: the HMG-API app > Mods > Shortcut Drawer > Settings, then Apply changes. If
+  another mod takes the same hold, HMG-API gives it to one of them and says which; the drawer's Pull Area
+  page says what is set now.
 - **It closes by itself** once nobody has touched it for 8 seconds, so it does not sit over the map.
   Settings > Auto Close: 8 (the default), 12 or 20 seconds, or never.
 - **Up to 6 shortcuts**, each an icon with its name below it (on up to two lines), as on the home screen.
   The gear in the drawer's corner opens the settings: what can be added on the left, what is in the
   drawer on the right. The arrows move a shortcut across and set the order, or hold a row and drag it.
 - **Everything installed is listed, once**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
-  the screens of HMG-API mods that are turned on, and other apps you installed. HMG-API also lists itself
-  and its mods as NEMESIS packages: those are left out while HMG-API's app is listed, and when NEMESIS and
-  HMG-API list something by the same name, HMG-API's is kept. A shortcut you had on a copy that is left
-  out moves to the one kept.
+  the screens of HMG-API mods that are turned on, other apps you installed, and the car's own screens.
+  HMG-API also lists itself and its mods as NEMESIS packages: those are left out while HMG-API's app is
+  listed, and when NEMESIS and HMG-API list something by the same name, HMG-API's is kept. Of two that
+  open the same screen, the first is kept (NEMESIS's, then HMG-API's, then apps, then the car's). A
+  shortcut you had on a copy that is left out moves to the one kept.
+- **The car's own screens**: every screen of the car's own apps that Android can open from a launcher
+  icon (they differ between cars and software versions, so the drawer asks the car rather than keeping a
+  list). Left out: popups and dialogs (a screen named as one), ones with no name or a program name for
+  one, and Android's developer tools. Where several have the same name, the second line in the settings
+  says which ("Car screen · UIClimate"). A screen opens the way Android opens an app; what it does when it
+  opens (switch what is playing, say) is up to the car's app.
 - **Only what can be opened**: a NEMESIS package with no app, launch script or instance service (one that
   only changes how something else works) is not listed, and neither is an HMG-API mod with settings only
   (its settings are in the HMG-API app's Mods tab; the HMG-API app itself can be a shortcut).
@@ -83,7 +96,8 @@ The steps are in [stick/README-DRAWER.txt](stick/README-DRAWER.txt), which is on
 - **NEMESIS**: unzip the stick zip onto a USB stick, plug it in with the car on, confirm. It works at
   once; open the settings from NEMESIS Manager or the drawer's gear. Uninstall in NEMESIS Manager.
 - **HMG-API**: put the stick's `HMGAPI/updates/` on a USB stick, then the HMG-API app > Check USB updates >
-  Shortcut Drawer, Apply changes, and restart the head unit. Remove it in the HMG-API app.
+  Shortcut Drawer, Apply changes, and restart the head unit. Remove it in the HMG-API app. Its one
+  setting there, which button opens the drawer, is under Mods > Shortcut Drawer.
 
 Updates keep your shortcuts and settings.
 
@@ -96,6 +110,9 @@ Updates keep your shortcuts and settings.
   is in RAM (`/dev/gen5w-drawer`) and is gone at the next car start.
 - The NEMESIS package keeps your settings in `/data/gen5w-drawer`, so they outlive an update, and deletes
   that folder when it is uninstalled. The HMG-API mod keeps them in the app's own data.
+- The HMG-API mod asks HMG-API, in its `mod.json`, for a menu tile, a star key action and the hold of a
+  star button; HMG-API sends the last two to the app as broadcasts, so nothing is started over the screen
+  in front. It brings no hooks of its own: nothing of the drawer runs inside the car's own apps.
 - To list NEMESIS packages and open them the way NEMESIS Manager does, it uses NEMESIS's own command
   (`nemesis pkg-list`, `nemesis pkg-launch`), and NEMESIS's root access to read package folders that
   older NEMESIS versions made root-only. On such a unit the installer opens `/data/nemesis/apps` from
@@ -122,7 +139,7 @@ Updates keep your shortcuts and settings.
 
 Open the drawer's settings, look at Status, then **Save logs to USB**: it writes a `DRAWER/` folder to the
 stick with the drawer's log, the keeper's log, what it found installed (and what each NEMESIS package
-opens), the car's own apps that have a launcher icon, its settings and, if it crashed, where. Nothing
+opens), the car's own apps that have a launcher icon (and why any of them is not offered), its settings and, if it crashed, where. Nothing
 personal is in it.
 Attach it to an [issue](https://github.com/alexkozler/Gen5W-Drawer/issues).
 

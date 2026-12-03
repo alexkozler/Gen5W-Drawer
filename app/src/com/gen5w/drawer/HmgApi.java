@@ -107,6 +107,37 @@ final class HmgApi {
         return out;
     }
 
+    /** The drawer's mod setting for its button (settings.json "button"). */
+    static final String BUTTON = "button";
+
+    /**
+     * The drawer's button setting ("custom", "wheel_custom", "off") as HMG-API last applied it, from state.json;
+     * null when HMG-API does not have the drawer as a mod (it came through NEMESIS, or HMG-API is not there).
+     */
+    static String buttonSetting(String stateJson, String selfId) {
+        Map<String, Object> st = Json.object(Json.parse(stateJson));
+        Map<String, Object> mods = st == null ? null : Json.object(st.get("mods"));
+        Map<String, Object> self = mods == null ? null : Json.object(mods.get(selfId));
+        if (self == null || !Boolean.TRUE.equals(self.get("enabled"))) return null;
+        Map<String, Object> s = Json.object(self.get("settings"));
+        String v = s == null ? null : Json.str(s, BUTTON);
+        return v == null ? "" : v;
+    }
+
+    /**
+     * The button HMG-API holds for the drawer now ("custom"), from state.json's settled bindings; null when
+     * none (turned off, or another mod's binding took that button's hold).
+     */
+    static String buttonBound(String stateJson, String selfId) {
+        Map<String, Object> st = Json.object(Json.parse(stateJson));
+        List<Object> input = st == null ? null : Json.array(st.get("input"));
+        for (int i = 0; input != null && i < input.size(); i++) {
+            Map<String, Object> b = Json.object(input.get(i));
+            if (b != null && selfId.equals(Json.str(b, "mod")) && "hold".equals(Json.str(b, "press"))) return Json.str(b, "key");
+        }
+        return null;
+    }
+
     /** The first screen is "hmgapi:<mod>" (a mod that adds screens later keeps it); the others add their id or place. */
     private static Entry screen(String mod, String sid, int i, boolean first, String name, String version, String comp, String pkg, String icon) {
         String key = "hmgapi:" + mod + (first ? "" : "/" + (sid != null && sid.length() > 0 ? sid : "" + i));

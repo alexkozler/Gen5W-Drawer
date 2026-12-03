@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Checks the HMG-API mod folder the build made, before it is signed: mod.json's id, version and fields
 as HMG-API reads them (docs/mod-reference.md), every file it names is in the folder, the tile pictures
-are 99 x 99 PNGs, the scripts start as the unit's shell, and nothing but the mod's own files is there.
+are 99 x 99 PNGs, the scripts start as the unit's shell, the button bindings and settings.json pass
+HMG-API's own checks (engine/ModRuntime.java, app/SettingsForm.java), and nothing but the mod's own
+files is there.
 Usage: check_mod.py <mod folder>"""
 import json
 import os
@@ -65,6 +67,68 @@ for s in prov.get("star_key", []):
     if a and (a.get("package") not in packages or not a.get("class")):
         errs.append("star_key %s: activity is not one of the mod's apps" % s.get("id"))
 
+# settings.json: the page HMG-API's app shows for the mod (Mods, the mod, Settings)
+settings = {}
+sp = os.path.join(mod, "settings.json")
+if os.path.isfile(sp):
+    sj = json.load(open(sp, encoding="utf-8"))
+    if not isinstance(sj.get("settings"), list):
+        errs.append('settings.json: "settings" is a list')
+    for st in sj.get("settings", []):
+        k, t = st.get("key"), st.get("type", "text")
+        if not isinstance(k, str) or not re.fullmatch(r"[A-Za-z0-9_]+", k) or k in settings:
+            errs.append("settings.json: key %r" % k)
+            continue
+        if t not in ("toggle", "choice", "text", "number"):
+            errs.append("settings.json %s: type %r" % (k, t))
+        if not str(st.get("title", "")).strip():
+            errs.append("settings.json %s: no title" % k)
+        values = None
+        if t == "choice":
+            opts = st.get("options")
+            values = [o.get("value") for o in opts] if isinstance(opts, list) else []
+            if not values or not all(isinstance(v, str) and v and str(o.get("title", "")).strip() for v, o in zip(values, opts)):
+                errs.append("settings.json %s: a choice needs options, each with a value and a title" % k)
+            if st.get("default") not in values:
+                errs.append("settings.json %s: the default %r is not one of its options" % (k, st.get("default")))
+        settings[k] = values
+
+# buttons (mod.json "input"), as HMG-API's engine takes them; open is one of the mod's activities
+KEYS = {"power", "home", "map", "navi", "radio", "media", "custom", "setup", "phone", "seek_up", "seek_down", "volume_up", "volume_down",
+        "volume_knob_up", "volume_knob_down", "tune_up", "tune_down", "tune_enter", "apps", "mymenu", "info", "dest", "fmam", "fm", "am",
+        "xm", "dmb", "ev", "nmode", "mood_lamp", "performance_gauge", "channel_up", "channel_down", "mode", "mute", "ptt", "ptt_rear",
+        "wheel_custom", "call", "connect", "poi", "sos"}
+slots = set()
+for b in mj.get("input", []):
+    what = "input %s %s" % (b.get("key"), b.get("press", "short"))
+    press, when, op = b.get("press", "short"), b.get("when"), b.get("open")
+    if b.get("key") not in KEYS:
+        errs.append("%s: not a button HMG-API knows" % what)
+    if press not in ("short", "hold", "down"):
+        errs.append("%s: press is short, hold or down" % what)
+    if press == "hold" and b.get("stock") == "keep":
+        errs.append("%s: a hold always takes the car's hold; leave out stock" % what)
+    if b.get("key") in ("sos", "power") and press != "down" and b.get("stock", "replace" if press == "hold" else "keep") == "replace":
+        errs.append("%s: that button stays the car's" % what)
+    if not (b.get("broadcast") or op or b.get("send")):
+        errs.append("%s: needs broadcast, open or send" % what)
+    if b.get("broadcast") is not None and not re.fullmatch(r"[A-Za-z0-9_.]{1,100}", str(b.get("broadcast"))):
+        errs.append("%s: broadcast is an action name" % what)
+    if op is not None and (not isinstance(op, str) or "/" not in op or op.split("/")[0] not in packages or not op.split("/", 1)[1]):
+        errs.append("%s: open is <one of the mod's apps>/<activity>" % what)
+    if when is not None:
+        m = re.fullmatch(r"(!?)settings\.([A-Za-z0-9_]+)(?:=([A-Za-z0-9_.-]+))?", str(when))
+        if not m:
+            errs.append("%s: when is settings.<key>, !settings.<key> or settings.<key>=<value>" % what)
+        elif m.group(2) not in settings:
+            errs.append("%s: when names %s, which settings.json does not have" % (what, m.group(2)))
+        elif m.group(3) is not None and settings[m.group(2)] is not None and m.group(3) not in settings[m.group(2)]:
+            errs.append("%s: when's %s is not one of %s's options" % (what, m.group(3), m.group(2)))
+    slot = (b.get("key"), press, when)
+    if slot in slots:
+        errs.append("%s: bound twice" % what)
+    slots.add(slot)
+
 names = set()
 for s in mj.get("services", []):
     n = s.get("name")
@@ -84,7 +148,7 @@ for s in mj.get("services", []):
         errs.append("service %s: restart is true or false" % n)
 
 # nothing in the folder but what mod.json names (and mod.json): no stray files get signed and shipped
-named = {"mod.json"} | {a["apk"] for a in mj.get("apps", [])} | {s["script"] for s in mj.get("services", []) if "script" in s}
+named = {"mod.json"} | ({"settings.json"} if os.path.isfile(sp) else set()) | {a["apk"] for a in mj.get("apps", [])} | {s["script"] for s in mj.get("services", []) if "script" in s}
 for e in prov.get("launcher", []):
     named |= {e[k] for k in ("icon", "icon_night", "icon_disabled", "icon_disabled_night") if k in e}
 for d, _, fs in os.walk(mod):
@@ -97,6 +161,6 @@ for d, _, fs in os.walk(mod):
 
 if errs:
     sys.exit("the HMG-API mod would not install as meant:\n  " + "\n  ".join(errs))
-print("mod.json ok: %s %s, %d app, %d tile, %d star key action, %d service" % (
+print("mod.json ok: %s %s, %d app, %d tile, %d star key action, %d button bindings, %d setting, %d service" % (
     mid, mj["version"], len(mj.get("apps", [])), len(prov.get("launcher", [])), len(prov.get("star_key", [])),
-    len(mj.get("services", []))))
+    len(mj.get("input", [])), len(settings), len(mj.get("services", []))))

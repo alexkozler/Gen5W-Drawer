@@ -35,6 +35,8 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     static final String OPEN = "com.gen5w.drawer.OPEN";
     static final String RELOAD = "com.gen5w.drawer.RELOAD";
     static final String CLOSE = "com.gen5w.drawer.CLOSE";
+    /** Open it, or close it when it is open (the star key's action, a held button). */
+    static final String TOGGLE = "com.gen5w.drawer.TOGGLE";
 
     static final int TYPE = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
     /** The pull area's share of its edge for left / center / right. */
@@ -79,7 +81,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         }
     };
 
-    /** Starts the service (or hands it an action: OPEN, RELOAD, CLOSE; null for none). */
+    /** Starts the service (or hands it an action: OPEN, TOGGLE, RELOAD, CLOSE; null for none). */
     static void start(Context c, String action) {
         try {
             Intent i = new Intent(c, DrawerService.class);
@@ -178,6 +180,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
         String a = i == null ? null : i.getAction();
+        if (TOGGLE.equals(a)) a = shadeShown && shade.isOpen() ? CLOSE : OPEN;
         if (OPEN.equals(a)) {
             if (camera.showingNow()) DLog.i("open asked while the camera may be showing: not opened");
             else if (shadeAdded) {

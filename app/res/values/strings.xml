@@ -22,7 +22,9 @@
     <string name="set_src_hmgapi">HMG-API mod</string>
     <string name="set_src_hmgapi_app" translatable="false">HMG-API</string>
     <string name="set_src_app">App</string>
+    <string name="set_src_car">Car screen</string>
     <string name="set_src_version" translatable="false">%1$s %2$s</string>
+    <string name="set_src_which" translatable="false">%1$s · %2$s</string>
     <string name="set_missing">Not found now: take it out of the drawer</string>
     <string name="set_add">Add to the drawer</string>
     <string name="set_remove">Take out of the drawer</string>
@@ -48,6 +50,11 @@
     <string name="set_area_right_more">The right third</string>
     <string name="set_area_full_more">All of it</string>
     <string name="set_area_info">A tap on the pull area goes to the drawer, not to the screen under it, so put it where your screens have nothing to tap.</string>
+    <string name="set_button_on">You can also hold %1$s to open or close the drawer. Which button is set in HMG-API\'s app: Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_off">No button opens the drawer. HMG-API\'s app can set one: Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_taken">Holding %1$s does not open the drawer: another HMG-API mod has that button\'s hold. HMG-API\'s app says which.</string>
+    <string name="set_key_custom">the star button on the head unit</string>
+    <string name="set_key_wheel_custom">the star button on the steering wheel</string>
     <string name="set_handle">Show a bar where to pull</string>
 
     <!-- settings: auto close -->
@@ -79,7 +86,7 @@
     <string name="st_off">Drawer is off</string>
     <string name="st_no_overlay">The drawer could not be shown over other screens: %1$s</string>
     <string name="st_crashed">The drawer crashed %1$s times and stays off until the head unit restarts. Please save the logs to USB and report it.</string>
-    <string name="st_found">NEMESIS packages: %1$s · HMG-API: %2$s · Apps: %3$s</string>
+    <string name="st_found">NEMESIS packages: %1$s · HMG-API: %2$s · Apps: %3$s · Car screens: %4$s</string>
     <string name="st_no_nemesis">NEMESIS was not found: its packages are not listed.</string>
     <string name="st_no_root">NEMESIS root access did not answer: its packages may be missing.</string>
     <string name="st_no_hmgapi">HMG-API was not found: no mods are listed.</string>

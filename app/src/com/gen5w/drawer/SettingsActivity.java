@@ -427,9 +427,16 @@ public final class SettingsActivity extends Activity {
         return null;
     }
 
-    /** What a row's second line says it is: "NEMESIS package 1.2", "HMG-API mod", "App"; HMG-API's own app is "HMG-API". */
+    /**
+     * What a row's second line says it is: "NEMESIS package 1.2", "HMG-API mod", "App", "Car screen" (and which,
+     * "Car screen · UIClimate", when its name repeats); HMG-API's own app is "HMG-API".
+     */
     private String source(Entry e) {
         if (HmgApi.APP_KEY.equals(e.key)) return L.s(R.string.set_src_hmgapi_app);
+        if (e.source == Entry.CAR) {
+            String car = L.s(R.string.set_src_car);
+            return e.version.length() > 0 ? L.s(R.string.set_src_which, car, e.version) : car;
+        }
         String src = L.s(e.source == Entry.NEMESIS ? R.string.set_src_nemesis : e.source == Entry.HMGAPI ? R.string.set_src_hmgapi
                 : R.string.set_src_app);
         return e.version.length() > 0 ? L.s(R.string.set_src_version, src, e.version) : src;
@@ -682,6 +689,35 @@ public final class SettingsActivity extends Activity {
             });
         }
         say(right, L.s(R.string.set_area_info), Ui.TEXT2);
+        buttonNote(right);
+    }
+
+    /**
+     * Under the pull area's choices, when the drawer is an HMG-API mod: the button HMG-API holds for it
+     * (its mod setting, in HMG-API's app), as HMG-API last applied it. state.json is read off the main thread.
+     */
+    private void buttonNote(final LinearLayout list) {
+        Bg.run(new Runnable() {
+            public void run() {
+                String st = Store.read(new java.io.File(HmgApi.STATE), 1024 * 1024);
+                final String set = HmgApi.buttonSetting(st, Catalog.SELF_HMGAPI), bound = HmgApi.buttonBound(st, Catalog.SELF_HMGAPI);
+                Bg.main(new Runnable() {
+                    public void run() {
+                        if (set == null || page != PULL_AREA || isFinishing()) return;
+                        String s = bound != null ? L.s(R.string.set_button_on, keyName(bound))
+                                : set.length() == 0 || set.equals("off") ? L.s(R.string.set_button_off) : L.s(R.string.set_button_taken, keyName(set));
+                        say(list, s, Ui.TEXT2);
+                    }
+                });
+            }
+        });
+    }
+
+    /** An HMG-API button name ("custom") in words. */
+    private static String keyName(String key) {
+        if (key.equals("custom")) return L.s(R.string.set_key_custom);
+        if (key.equals("wheel_custom")) return L.s(R.string.set_key_wheel_custom);
+        return key;
     }
 
     /** A screen's outline, and the pull area where it is set now (along the top or bottom edge, drawn at half its height). */
@@ -834,7 +870,7 @@ public final class SettingsActivity extends Activity {
         statusDot.setBackground(Ui.round(dot, Ui.dp(this, 8)));
         StringBuilder sb = new StringBuilder();
         if (found != null) {
-            sb.append(L.s(R.string.st_found, "" + found.nemesis, "" + found.hmgapi, "" + found.apps));
+            sb.append(L.s(R.string.st_found, "" + found.nemesis, "" + found.hmgapi, "" + found.apps, "" + found.car));
             if (!found.nemesisThere) sb.append('\n').append(L.s(R.string.st_no_nemesis));
             else if (!found.rootOk) sb.append('\n').append(L.s(R.string.st_no_root));
             if (!found.hmgapiThere) sb.append('\n').append(L.s(R.string.st_no_hmgapi));

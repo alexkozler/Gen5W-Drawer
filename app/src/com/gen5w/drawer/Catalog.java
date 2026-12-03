@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Everything the drawer can offer: NEMESIS packages, HMG-API mods' screens, and other apps that are
- * not the factory's. load() is slow (it asks NEMESIS and the package manager): call it off the main
+ * Everything the drawer can offer: NEMESIS packages, HMG-API mods' screens, other apps, and the car's own
+ * screens (CarScreens). load() is slow (it asks NEMESIS and the package manager): call it off the main
  * thread. Its result is kept in catalog.txt, so the drawer has its shortcuts at once after a restart.
  */
 final class Catalog {
@@ -25,7 +25,7 @@ final class Catalog {
 
     static final class Result {
         final List<Entry> all = new ArrayList<Entry>();
-        int nemesis, hmgapi, apps;
+        int nemesis, hmgapi, apps, car;
         boolean nemesisThere, rootOk, hmgapiThere;
         /** NEMESIS or HMG-API did not answer: its part is the last list's (not saved). */
         boolean partial;
@@ -61,8 +61,7 @@ final class Catalog {
             }
         }
         // (a list saved by 0.1.0 still has the duplicates)
-        for (Entry e : Dedupe.merge(nem, hm, r.moved, new ArrayList<String>())) add(r, e);
-        for (Entry e : apps) add(r, e);
+        for (Entry e : Dedupe.tidy(nem, hm, apps, r.moved, new ArrayList<String>())) add(r, e);
         last = r;
         return r;
     }
@@ -134,30 +133,42 @@ final class Catalog {
             }
         }
 
-        // one of each: HMG-API's own NEMESIS packages and same-named twins left out, and what has nothing to open
-        List<String> notes = new ArrayList<String>();
-        for (Entry e : Dedupe.merge(nem, hm, r.moved, notes)) add(r, e);
-        for (String n : notes) DLog.i(n);
-
-        // other apps with a launcher icon that are not the factory's (and not NEMESIS's or HMG-API's stand-ins)
+        // what has a launcher icon: the car's own screens (installed with the system), and other apps that are
+        // not NEMESIS's or HMG-API's stand-ins
+        List<Entry> others = new ArrayList<Entry>();
         try {
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> ris = pm.queryIntentActivities(i, 0);
-            List<Entry> apps = new ArrayList<Entry>();
+            List<CarScreens.Found> car = new ArrayList<CarScreens.Found>();
             for (ResolveInfo ri : ris) {
                 if (ri.activityInfo == null) continue;
                 ApplicationInfo ai = ri.activityInfo.applicationInfo;
                 String pkg = ri.activityInfo.packageName;
-                if ((ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0) continue;
+                if (pkg.equals(SELF_PKG)) continue;
+                CharSequence label = ri.loadLabel(pm);
+                if ((ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0) {
+                    car.add(new CarScreens.Found(pkg, ri.activityInfo.name, label == null ? null : label.toString()));
+                    continue;
+                }
                 if (covered.contains(pkg) || pkg.startsWith("com.nemesis.tile.") || pkg.equals("com.mobis.market")) continue;
                 String comp = pkg + "/" + ri.activityInfo.name;
-                CharSequence label = ri.loadLabel(pm);
-                apps.add(new Entry("app:" + comp, Entry.APP, label == null ? pkg : label.toString(), version(pm, pkg), comp, null, true, pkg, null));
+                others.add(new Entry("app:" + comp, Entry.APP, label == null ? pkg : label.toString(), version(pm, pkg), comp, null, true, pkg, null));
             }
-            for (Entry e : apps) add(r, e);
+            Map<String, Integer> carLeft = new LinkedHashMap<String, Integer>();
+            List<Entry> screens = CarScreens.pick(car, carLeft);
+            others.addAll(screens);
+            StringBuilder why = new StringBuilder();
+            for (Map.Entry<String, Integer> w : carLeft.entrySet()) why.append(why.length() > 0 ? ", " : "").append(w.getKey()).append(' ').append(w.getValue());
+            DLog.i("car screens: " + car.size() + " with a launcher icon, " + screens.size() + " offered" + (why.length() > 0 ? "; left out: " + why : ""));
         } catch (Throwable t) {
             DLog.e("app list", t);
         }
+
+        // one of each: HMG-API's own NEMESIS packages, same-named twins and what opens the same screen left out,
+        // and what has nothing to open
+        List<String> notes = new ArrayList<String>();
+        for (Entry e : Dedupe.tidy(nem, hm, others, r.moved, notes)) add(r, e);
+        for (String n : notes) DLog.i(n);
 
         r.when = System.currentTimeMillis();
         save(r);
@@ -171,7 +182,7 @@ final class Catalog {
             String was = p.shortcuts.toString();
             if (p.rename(r.moved) && Store.save(p)) DLog.i("shortcuts moved off left-out duplicates: " + was + " -> " + p.shortcuts);
         }
-        DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps (NEMESIS " + (r.nemesisThere ? "there" : "absent")
+        DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps, " + r.car + " car screens (NEMESIS " + (r.nemesisThere ? "there" : "absent")
                 + (r.nemesisThere ? r.rootOk ? ", answered" : ", did not answer" : "") + ", HMG-API " + (r.hmgapiThere ? "there" : "absent") + ") in "
                 + (r.when - t0) + " ms");
         for (Entry e : r.all) DLog.i("  " + e);
@@ -191,15 +202,13 @@ final class Catalog {
         return n;
     }
 
-    /** Adds an entry, and counts it, unless one with its key, or one opening the same screen, is already there. */
+    /** Adds an entry, and counts it, unless one with its key is already there (Dedupe left out the rest). */
     private static boolean add(Result r, Entry e) {
-        for (Entry x : r.all) {
-            if (x.key.equals(e.key)) return false;
-            if (x.tab < 0 && e.tab < 0 && x.component != null && x.component.equals(e.component) && x.launchId == null && e.launchId == null) return false;
-        }
+        for (Entry x : r.all) if (x.key.equals(e.key)) return false;
         r.all.add(e);
         if (e.source == Entry.NEMESIS) r.nemesis++;
         else if (e.source == Entry.HMGAPI) r.hmgapi++;
+        else if (e.source == Entry.CAR) r.car++;
         else r.apps++;
         return true;
     }

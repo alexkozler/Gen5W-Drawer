@@ -18,6 +18,7 @@
     <string name="set_src_nemesis">Paquet NEMESIS</string>
     <string name="set_src_hmgapi">Mod HMG-API</string>
     <string name="set_src_app">Application</string>
+    <string name="set_src_car">Écran de la voiture</string>
     <string name="set_missing">Introuvable pour l\'instant : retirez-le du tiroir</string>
     <string name="set_add">Ajouter au tiroir</string>
     <string name="set_remove">Retirer du tiroir</string>
@@ -43,6 +44,11 @@
     <string name="set_area_right_more">Le tiers droit</string>
     <string name="set_area_full_more">Le bord entier</string>
     <string name="set_area_info">Un appui sur la zone de tirage va au tiroir, pas à l\'écran en dessous : placez-la là où vos écrans n\'ont rien à toucher.</string>
+    <string name="set_button_on">Vous pouvez aussi maintenir %1$s pour ouvrir ou fermer le tiroir. Le bouton se choisit dans l\'app HMG-API : Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_off">Aucun bouton n\'ouvre le tiroir. L\'app HMG-API peut en choisir un : Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_taken">Maintenir %1$s n\'ouvre pas le tiroir : un autre mod HMG-API a pris l\'appui long de ce bouton. L\'app HMG-API indique lequel.</string>
+    <string name="set_key_custom">le bouton étoile de l\'unité centrale</string>
+    <string name="set_key_wheel_custom">le bouton étoile du volant</string>
     <string name="set_handle">Afficher une barre là où tirer</string>
 
     <!-- settings: auto close -->
@@ -74,7 +80,7 @@
     <string name="st_off">Le tiroir est désactivé</string>
     <string name="st_no_overlay">Le tiroir n\'a pas pu s\'afficher par-dessus les autres écrans : %1$s</string>
     <string name="st_crashed">Le tiroir a planté %1$s fois et reste désactivé jusqu\'au redémarrage de l\'unité centrale. Enregistrez les journaux sur USB et signalez-le.</string>
-    <string name="st_found">Paquets NEMESIS : %1$s · HMG-API : %2$s · Applications : %3$s</string>
+    <string name="st_found">Paquets NEMESIS : %1$s · HMG-API : %2$s · Applications : %3$s · Écrans de la voiture : %4$s</string>
     <string name="st_no_nemesis">NEMESIS est introuvable : ses paquets ne sont pas listés.</string>
     <string name="st_no_root">L\'accès root de NEMESIS n\'a pas répondu : des paquets peuvent manquer.</string>
     <string name="st_no_hmgapi">HMG-API est introuvable : aucun mod n\'est listé.</string>

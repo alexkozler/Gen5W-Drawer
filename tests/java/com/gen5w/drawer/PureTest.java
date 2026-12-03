@@ -29,6 +29,8 @@ public final class PureTest {
         nemesis();
         hmgapi();
         dedupe();
+        carScreens();
+        button();
         json();
         camera();
         crashes();
@@ -172,6 +174,8 @@ public final class PureTest {
         yes("missing HMG-API screen: the mod's id", mh.source == Entry.HMGAPI && "wireless".equals(mh.name));
         Entry ma = Entry.missing("app:com.example/com.example.Main");
         yes("missing app: its package", ma.source == Entry.APP && "com.example".equals(ma.name));
+        Entry mc = Entry.missing("car:com.car.radio/com.car.radio.Main");
+        yes("missing car screen: its package", mc.source == Entry.CAR && "com.car.radio".equals(mc.name));
         eq("missing, odd key: the key", "odd", Entry.missing("odd").name);
         Entry e = new Entry("nemesis:eqengine", Entry.NEMESIS, "EQ\tEngine", "0.8.5", "com.eqengine.app/com.eqengine.app.MainActivity", "eqengine",
                 true, "com.eqengine.app", "/data/nemesis/apps/eqengine/favicon.png");
@@ -293,7 +297,8 @@ public final class PureTest {
         h.add(mod("car-check", "Car Check", false));
         java.util.Map<String, String> moved = new java.util.LinkedHashMap<String, String>();
         List<String> notes = new ArrayList<String>();
-        List<Entry> l = Dedupe.merge(n, h, moved, notes);
+        List<Entry> none = new ArrayList<Entry>();
+        List<Entry> l = Dedupe.tidy(n, h, none, moved, notes);
         eq("kept", "nemesis:manager nemesis:eqengine nemesis:local.hkmc.factory82 hmgapi:app hmgapi:nemesis-shortcut hmgapi:car-check", keys(l));
         eq("HMG-API's NEMESIS package: its app", HmgApi.APP_KEY, moved.get("nemesis:hmgapi"));
         eq("a mod's NEMESIS package with a screen listed: that screen", "hmgapi:nemesis-shortcut", moved.get("nemesis:hmgapi.nemesis-shortcut"));
@@ -303,18 +308,94 @@ public final class PureTest {
         yes("nothing to open: not moved", !moved.containsKey("nemesis:svc"));
         eq("moved", 7, moved.size());
         eq("a note for each left out", 8, notes.size());
+        yes("a note says who stands in", notes.contains("nemesis:hmgapi left out: HMG-API's own (hmgapi:app stands in)"));
         // without HMG-API's app its NEMESIS packages are the way in, and settings-only mods have nowhere to go
         h.remove(0);
         moved.clear();
-        l = Dedupe.merge(n, h, moved, new ArrayList<String>());
+        l = Dedupe.tidy(n, h, none, moved, new ArrayList<String>());
         eq("no app: NEMESIS's kept",
                 "nemesis:manager nemesis:eqengine nemesis:hmgapi nemesis:hmgapi.wireless-carplay-aa nemesis:hmgapi.egmp-aa-ev "
                         + "nemesis:local.hkmc.factory82 hmgapi:nemesis-shortcut hmgapi:car-check",
                 keys(l));
         yes("no app: only the twins moved", moved.size() == 2 && "hmgapi:car-check".equals(moved.get("nemesis:car-check"))
                 && "hmgapi:nemesis-shortcut".equals(moved.get("nemesis:hmgapi.nemesis-shortcut")));
-        eq("nothing listed", 0, Dedupe.merge(new ArrayList<Entry>(), new ArrayList<Entry>(), moved, notes).size());
+        eq("nothing listed", 0, Dedupe.tidy(none, none, none, moved, notes).size());
+
+        // the car's HMG-API 1.1 list: a mod whose menu tile opens NEMESIS Manager, NEMESIS's copy of it, and the
+        // car's own screens, one of them opening what an app does too
+        n = new ArrayList<Entry>();
+        n.add(new Entry(Nemesis.MANAGER_KEY, Entry.NEMESIS, "NEMESIS Manager", "", Nemesis.MANAGER, null, true, "com.nemesis.manager", null));
+        n.add(nem("hmgapi.nemesis-shortcut", "NEMESIS in the app menu", true));
+        h = new ArrayList<Entry>();
+        h.add(new Entry(HmgApi.APP_KEY, Entry.HMGAPI, "HMG-API", "", HmgApi.APP, null, true, -1, HmgApi.APP_PKG, null));
+        h.add(new Entry("hmgapi:nemesis-shortcut", Entry.HMGAPI, "NEMESIS", "1.1.0", Nemesis.MANAGER, null, true, -1, "com.nemesis.manager", null));
+        List<Entry> o = new ArrayList<Entry>();
+        o.add(new Entry("app:a.b/a.b.Main", Entry.APP, "AB", "", "a.b/a.b.Main", null, true, "a.b", null));
+        o.add(new Entry("car:a.b/a.b.Main", Entry.CAR, "AB", "", "a.b/a.b.Main", null, true, "a.b", null));
+        o.add(new Entry("car:c.d/c.d.Main", Entry.CAR, "CD", "", "c.d/c.d.Main", null, true, "c.d", null));
+        moved.clear();
+        notes.clear();
+        l = Dedupe.tidy(n, h, o, moved, notes);
+        eq("same screen: the first kept", "nemesis:manager hmgapi:app app:a.b/a.b.Main car:c.d/c.d.Main", keys(l));
+        eq("the mod's tile: NEMESIS Manager stands in", Nemesis.MANAGER_KEY, moved.get("hmgapi:nemesis-shortcut"));
+        eq("its NEMESIS copy: on to NEMESIS Manager, the one kept", Nemesis.MANAGER_KEY, moved.get("nemesis:hmgapi.nemesis-shortcut"));
+        eq("a car screen an app opens too: the app's", "app:a.b/a.b.Main", moved.get("car:a.b/a.b.Main"));
+        yes("its note names the one kept", notes.contains("nemesis:hmgapi.nemesis-shortcut left out: HMG-API's own (nemesis:manager stands in)"));
+        yes("same screen noted", notes.contains("hmgapi:nemesis-shortcut left out: opens the same screen (nemesis:manager stands in)"));
+        Prefs moving = Prefs.parse("shortcuts=nemesis:hmgapi.nemesis-shortcut,hmgapi:nemesis-shortcut,car:c.d/c.d.Main\n");
+        moving.rename(moved);
+        eq("saved shortcuts follow to the one kept, once", "[nemesis:manager, car:c.d/c.d.Main]", moving.shortcuts.toString());
+        // a screen opened another way (a launch script, a tab) is not the same
+        o.clear();
+        o.add(new Entry("car:x/x.Main", Entry.CAR, "X", "", "x/x.Main", null, true, "x", null));
+        n.clear();
+        n.add(new Entry("nemesis:x", Entry.NEMESIS, "X pkg", "", "x/x.Main", "x", true, "x", null));
+        moved.clear();
+        eq("a launch script is another way", 2, Dedupe.tidy(n, none, o, moved, new ArrayList<String>()).size());
         eq("names compared", "wireless carplay + android auto", Dedupe.name("  Wireless  CarPlay + Android Auto "));
+    }
+
+    private static CarScreens.Found found(String pkg, String cls, String label) {
+        return new CarScreens.Found(pkg, pkg + "." + cls, label);
+    }
+
+    /** The car's own screens offered: by rules that hold on any car, names that repeat told apart. */
+    private static void carScreens() {
+        List<CarScreens.Found> f = new ArrayList<CarScreens.Found>();
+        f.add(found("car.navi", "NaviApp", "NAVIGATION"));
+        f.add(found("car.radio", "RadioMainActivity", "Radio"));
+        f.add(found("car.memo", "MainActivity", "Voice Memo"));
+        f.add(found("car.memo", "StorageFullPopUpActivity", "Voice Memo"));
+        f.add(found("car.memo", "VoiceMemoActivityPopup", "Voice Memo"));
+        f.add(found("car.climate", "activities.DialogActivity", "Climate"));
+        f.add(found("car.climate", "activities.UIClimate", "Climate"));
+        f.add(found("car.climate", "activities.InteriorClimate", "Climate"));
+        f.add(found("car.sys", "SystemPopup", ""));
+        f.add(found("car.proj", "settings.DeviceSettings", " "));
+        f.add(found("car.siri", "MainActivity", "car.siri.MainActivity"));
+        f.add(found(CarScreens.DEV_TOOLS, "Development", "Dev Tools"));
+        f.add(found("car.display", "WaitDisplay", "Screen Saver"));
+        f.add(found("car.theme", "WaitDisplay", "Screen Saver"));
+        f.add(found("car.radio", "RadioMainActivity", "Radio"));
+        f.add(found("car.web", "Main", "Dr. Web"));
+        java.util.Map<String, Integer> left = new java.util.LinkedHashMap<String, Integer>();
+        List<Entry> l = CarScreens.pick(f, left);
+        eq("offered, by name", "car:car.climate/car.climate.activities.InteriorClimate car:car.climate/car.climate.activities.UIClimate "
+                + "car:car.web/car.web.Main car:car.navi/car.navi.NaviApp car:car.radio/car.radio.RadioMainActivity "
+                + "car:car.display/car.display.WaitDisplay car:car.theme/car.theme.WaitDisplay car:car.memo/car.memo.MainActivity", keys(l));
+        eq("left out, by why", "{a popup=3, no name=2, a class name for a name=1, developer tools=1}", left.toString());
+        Entry climate = l.get(1);
+        yes("a car screen: opened directly, by its own name", climate.source == Entry.CAR && climate.direct && "Climate".equals(climate.name)
+                && "car.climate".equals(climate.pkg) && climate.launchId == null && climate.tab < 0);
+        eq("a repeated name says which", "UIClimate", climate.version);
+        eq("one name, one screen: nothing more", "", l.get(3).version);
+        eq("which, when the activity's name repeats too: its app's", "display WaitDisplay", l.get(5).version);
+        eq("Activity is left off", "Music", CarScreens.detail("a.b.ui.MusicActivity"));
+        eq("an inner class: its own name", "Main", CarScreens.detail("a.b.Outer$Main"));
+        eq("just Activity stays", "Activity", CarScreens.detail("a.Activity"));
+        eq("nothing found", 0, CarScreens.pick(new ArrayList<CarScreens.Found>(), null).size());
+        Entry back = Entry.of(climate.line());
+        yes("read back from the catalog file", back != null && back.source == Entry.CAR && "UIClimate".equals(back.version));
     }
 
     private static void hmgapi() {
@@ -364,6 +445,23 @@ public final class PureTest {
                 !HmgApi.entries("{\"mods\":{\"t\":{\"enabled\":true}}}", null, null, false).get(0).openable());
         eq("no state", 0, HmgApi.entries(null, null, null, false).size());
         eq("bad state", 0, HmgApi.entries("{not json", null, null, false).size());
+    }
+
+    /** The button HMG-API holds for the drawer, from state.json. */
+    private static void button() {
+        String st = "{\"mods\":{\"gen5w-drawer\":{\"enabled\":true,\"settings\":{\"button\":\"wheel_custom\"}},\"x\":{\"enabled\":true}},"
+                + "\"input\":[{\"mod\":\"x\",\"key\":\"custom\",\"press\":\"hold\"},{\"mod\":\"gen5w-drawer\",\"key\":\"wheel_custom\",\"press\":\"hold\"}]}";
+        eq("setting", "wheel_custom", HmgApi.buttonSetting(st, "gen5w-drawer"));
+        eq("held: ours, not another mod's", "wheel_custom", HmgApi.buttonBound(st, "gen5w-drawer"));
+        String taken = "{\"mods\":{\"gen5w-drawer\":{\"enabled\":true,\"settings\":{\"button\":\"custom\"}}},"
+                + "\"input\":[{\"mod\":\"x\",\"key\":\"custom\",\"press\":\"hold\"}]}";
+        eq("another mod took the hold: none held", null, HmgApi.buttonBound(taken, "gen5w-drawer"));
+        eq("still set", "custom", HmgApi.buttonSetting(taken, "gen5w-drawer"));
+        eq("no settings published: empty", "", HmgApi.buttonSetting("{\"mods\":{\"gen5w-drawer\":{\"enabled\":true}}}", "gen5w-drawer"));
+        eq("turned off: not HMG-API's mod now", null, HmgApi.buttonSetting("{\"mods\":{\"gen5w-drawer\":{\"enabled\":false}}}", "gen5w-drawer"));
+        eq("not a mod (came through NEMESIS)", null, HmgApi.buttonSetting("{\"mods\":{}}", "gen5w-drawer"));
+        eq("no state", null, HmgApi.buttonSetting(null, "gen5w-drawer"));
+        eq("no state: none held", null, HmgApi.buttonBound("{", "gen5w-drawer"));
     }
 
     private static void json() {

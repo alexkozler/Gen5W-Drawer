@@ -122,7 +122,7 @@ stamp "$S"
 echo "== HMG-API mod"
 M=$B/hmgapi/gen5w-drawer
 mkdir -p "$M/app" "$M/bin" "$M/icons"
-cp "$HERE/hmgapi/mod.json" "$M/"
+cp "$HERE/hmgapi/mod.json" "$HERE/hmgapi/settings.json" "$M/"
 cp "$B/Drawer.apk" "$M/app/"
 cp "$HERE/pkg/bin/keep.sh" "$M/bin/"
 python3 "$HERE/tools/icon/make_favicon.py" "$B/favicon-check.png" --hmgapi "$M/icons"

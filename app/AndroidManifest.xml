@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.gen5w.drawer"
-    android:versionCode="2"
-    android:versionName="0.2.0">
+    android:versionCode="3"
+    android:versionName="0.3.0">
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
     <!-- The pull area and the drawer are windows over every screen (Android Auto and CarPlay too). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -31,14 +31,14 @@
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
         </activity>
-        <!-- Opens the drawer and closes at once (HMG-API's star key action, a button binding). -->
-        <activity
-            android:name=".OpenActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Opens or closes the drawer: HMG-API's star key action and its held star button. Broadcasts,
+             so nothing is started over the screen in front (the rear camera included). -->
+        <receiver android:name=".ToggleReceiver">
+            <intent-filter>
+                <action android:name="com.gen5w.drawer.STAR" />
+                <action android:name="com.gen5w.drawer.HELD" />
+            </intent-filter>
+        </receiver>
         <!-- The pull area and the drawer. Started by NEMESIS's boot step and HMG-API's service
              (am startservice, as root, which may start a service that is not exported), by the boot
              broadcast and by the settings screen; not reachable by other apps. -->

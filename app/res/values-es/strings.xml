@@ -18,6 +18,7 @@
     <string name="set_src_nemesis">Paquete NEMESIS</string>
     <string name="set_src_hmgapi">Mod de HMG-API</string>
     <string name="set_src_app">Aplicación</string>
+    <string name="set_src_car">Pantalla del coche</string>
     <string name="set_missing">No se encuentra ahora: quítalo del cajón</string>
     <string name="set_add">Añadir al cajón</string>
     <string name="set_remove">Quitar del cajón</string>
@@ -43,6 +44,11 @@
     <string name="set_area_right_more">El tercio derecho</string>
     <string name="set_area_full_more">El borde entero</string>
     <string name="set_area_info">Un toque en la zona para deslizar va al cajón, no a la pantalla de debajo, así que ponla donde tus pantallas no tengan nada que tocar.</string>
+    <string name="set_button_on">También puedes mantener pulsado %1$s para abrir o cerrar el cajón. El botón se elige en la app HMG-API: Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_off">Ningún botón abre el cajón. La app HMG-API puede elegir uno: Mods, Shortcut Drawer, Settings.</string>
+    <string name="set_button_taken">Mantener pulsado %1$s no abre el cajón: otro mod de HMG-API usa la pulsación larga de ese botón. La app HMG-API indica cuál.</string>
+    <string name="set_key_custom">el botón de estrella de la unidad principal</string>
+    <string name="set_key_wheel_custom">el botón de estrella del volante</string>
     <string name="set_handle">Mostrar una barra donde deslizar</string>
 
     <!-- settings: auto close -->
@@ -74,7 +80,7 @@
     <string name="st_off">El cajón está desactivado</string>
     <string name="st_no_overlay">El cajón no se pudo mostrar sobre otras pantallas: %1$s</string>
     <string name="st_crashed">El cajón falló %1$s veces y seguirá desactivado hasta que se reinicie la unidad principal. Guarda los registros en USB e infórmalo.</string>
-    <string name="st_found">Paquetes NEMESIS: %1$s · HMG-API: %2$s · Aplicaciones: %3$s</string>
+    <string name="st_found">Paquetes NEMESIS: %1$s · HMG-API: %2$s · Aplicaciones: %3$s · Pantallas del coche: %4$s</string>
     <string name="st_no_nemesis">No se encontró NEMESIS: sus paquetes no aparecen.</string>
     <string name="st_no_root">El acceso root de NEMESIS no respondió: pueden faltar paquetes.</string>
     <string name="st_no_hmgapi">No se encontró HMG-API: no aparece ningún mod.</string>

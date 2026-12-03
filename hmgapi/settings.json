@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "settings": [
+    {
+      "key": "button",
+      "type": "choice",
+      "default": "custom",
+      "title": "Hold a button to open or close the drawer",
+      "description": "Holding that button then opens the drawer instead of doing what the car does on a hold; a short press still does what it did. Apply changes to put a new choice in place.",
+      "options": [
+        {"value": "custom", "title": "The star button on the head unit"},
+        {"value": "wheel_custom", "title": "The star button on the steering wheel"},
+        {"value": "off", "title": "None"}
+      ]
+    }
+  ]
+}
