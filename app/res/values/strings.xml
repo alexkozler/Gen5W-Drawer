@@ -8,61 +8,78 @@
     <string name="drawer_empty">No shortcuts yet. Tap the gear to choose up to 6.</string>
     <string name="drawer_cannot_open">%1$s could not be opened.</string>
 
-    <!-- settings: the list -->
+    <!-- settings: the shortcuts (the page names on the left are in Title Case in English) -->
     <string name="set_title" translatable="false">Shortcut Drawer %1$s</string>
-    <string name="set_list_hint">Tick up to 6. The arrows set their order.</string>
-    <string name="set_full">The drawer has 6 shortcuts. Untick one to add another.</string>
+    <string name="set_available">Available</string>
+    <string name="set_in_drawer">In the drawer</string>
+    <string name="set_count">%1$s of %2$s</string>
+    <string name="set_drag_hint">Drag, or use the arrows</string>
+    <string name="set_all_in">Everything is in the drawer.</string>
+    <string name="set_drawer_none">Nothing yet. Add up to 6 from the left.</string>
+    <string name="set_full">The drawer is full. Take one out to add another.</string>
     <string name="set_none_found">Nothing found yet. Tap Refresh.</string>
     <string name="set_src_nemesis">NEMESIS package</string>
     <string name="set_src_hmgapi">HMG-API mod</string>
+    <string name="set_src_hmgapi_app" translatable="false">HMG-API</string>
     <string name="set_src_app">App</string>
     <string name="set_src_version" translatable="false">%1$s %2$s</string>
-    <string name="set_not_openable">Has no screen to open</string>
-    <string name="set_missing">Not found now: untick it to take it out of the drawer</string>
+    <string name="set_missing">Not found now: take it out of the drawer</string>
+    <string name="set_add">Add to the drawer</string>
+    <string name="set_remove">Take out of the drawer</string>
     <string name="set_up">Move up</string>
     <string name="set_down">Move down</string>
     <string name="set_refresh">Refresh</string>
     <string name="set_back">Back</string>
-    <string name="set_count">In the drawer: %1$s of %2$s</string>
 
     <!-- settings: the pull area -->
-    <string name="set_area">Pull down from</string>
+    <string name="set_area">Pull Area</string>
+    <string name="set_edge">Edge</string>
+    <string name="set_edge_top">Top</string>
+    <string name="set_edge_top_more">Pull down from the top edge</string>
+    <string name="set_edge_bottom">Bottom</string>
+    <string name="set_edge_bottom_more">Pull up from the bottom edge</string>
+    <string name="set_part">Part of the edge</string>
     <string name="set_area_left">Left</string>
     <string name="set_area_center">Middle</string>
     <string name="set_area_right">Right</string>
     <string name="set_area_full">Whole edge</string>
-    <string name="set_area_left_more">The left third of the top edge</string>
-    <string name="set_area_center_more">The middle third of the top edge</string>
-    <string name="set_area_right_more">The right third of the top edge</string>
-    <string name="set_area_full_more">All of the top edge</string>
-    <string name="set_area_info">Swipe down from this part of the top edge. A tap on it goes to the drawer, so keep it where your screens have nothing to tap.</string>
-    <string name="set_area_size">Pull area</string>
-    <string name="set_area_thin">Thin</string>
-    <string name="set_area_normal">Normal</string>
-    <string name="set_area_wide">Wide</string>
-    <string name="set_area_px">%1$s dp (%2$s pixels)</string>
-    <string name="set_area_size_info">How tall the strip along the top edge is. A thinner one takes fewer taps from the screen under it.</string>
+    <string name="set_area_left_more">The left third</string>
+    <string name="set_area_center_more">The middle third</string>
+    <string name="set_area_right_more">The right third</string>
+    <string name="set_area_full_more">All of it</string>
+    <string name="set_area_info">A tap on the pull area goes to the drawer, not to the screen under it, so put it where your screens have nothing to tap.</string>
     <string name="set_handle">Show a bar where to pull</string>
-    <string name="set_on">Drawer on</string>
-    <string name="set_theme">Colours</string>
+
+    <!-- settings: auto close -->
+    <string name="set_close">Auto Close</string>
+    <string name="set_close_after">Close by itself after</string>
+    <string name="set_close_secs">%1$s seconds</string>
+    <string name="set_close_default">The default</string>
+    <string name="set_close_never">Never</string>
+    <string name="set_close_never_more">Until you tap outside it or push it away</string>
+    <string name="set_close_info">Once nobody has touched the open drawer for this long, it closes by itself.</string>
+
+    <!-- settings: colors -->
+    <string name="set_theme">Colors</string>
     <string name="set_theme_auto">Auto</string>
     <string name="set_theme_day">Day</string>
     <string name="set_theme_night">Night</string>
     <string name="set_theme_auto_more">Follows the car\'s day and night display</string>
-    <string name="set_theme_day_more">Always the light colours</string>
-    <string name="set_theme_night_more">Always the dark colours</string>
+    <string name="set_theme_day_more">Always the light colors</string>
+    <string name="set_theme_night_more">Always the dark colors</string>
     <string name="set_car_day">The car\'s display is in day mode now.</string>
     <string name="set_car_night">The car\'s display is in night mode now.</string>
-    <string name="set_try">Open the drawer</string>
 
     <!-- settings: status -->
     <string name="set_status">Status</string>
+    <string name="set_on">Drawer on</string>
+    <string name="set_try">Open the drawer</string>
     <string name="set_status_info">Save logs to USB writes a DRAWER folder to the stick with the logs and what was found installed. Nothing personal is in it.</string>
     <string name="st_running">Drawer is ready</string>
     <string name="st_off">Drawer is off</string>
     <string name="st_no_overlay">The drawer could not be shown over other screens: %1$s</string>
     <string name="st_crashed">The drawer crashed %1$s times and stays off until the head unit restarts. Please save the logs to USB and report it.</string>
-    <string name="st_found">Found %1$s NEMESIS packages, %2$s HMG-API mods and %3$s apps</string>
+    <string name="st_found">NEMESIS packages: %1$s · HMG-API: %2$s · Apps: %3$s</string>
     <string name="st_no_nemesis">NEMESIS was not found: its packages are not listed.</string>
     <string name="st_no_root">NEMESIS root access did not answer: its packages may be missing.</string>
     <string name="st_no_hmgapi">HMG-API was not found: no mods are listed.</string>

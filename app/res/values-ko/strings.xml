@@ -6,40 +6,55 @@
     <string name="drawer_empty">아직 바로가기가 없습니다. 톱니바퀴를 눌러 최대 6개를 선택하세요.</string>
     <string name="drawer_cannot_open">%1$s을(를) 열 수 없습니다.</string>
 
-    <!-- settings: the list -->
-    <string name="set_list_hint">최대 6개까지 선택하세요. 화살표로 순서를 정합니다.</string>
-    <string name="set_full">바로가기가 6개입니다. 다른 항목을 추가하려면 하나를 해제하세요.</string>
+    <!-- settings: the shortcuts -->
+    <string name="set_available">추가할 수 있는 항목</string>
+    <string name="set_in_drawer">서랍에 있는 항목</string>
+    <string name="set_count">%1$s/%2$s</string>
+    <string name="set_drag_hint">끌어서 옮기거나 화살표를 누르세요</string>
+    <string name="set_all_in">모든 항목이 서랍에 있습니다.</string>
+    <string name="set_drawer_none">아직 없습니다. 왼쪽에서 최대 6개를 추가하세요.</string>
+    <string name="set_full">서랍이 가득 찼습니다. 다른 항목을 추가하려면 하나를 빼세요.</string>
     <string name="set_none_found">아직 찾은 항목이 없습니다. 새로고침을 누르세요.</string>
     <string name="set_src_nemesis">NEMESIS 패키지</string>
     <string name="set_src_hmgapi">HMG-API 모드</string>
     <string name="set_src_app">앱</string>
-    <string name="set_not_openable">열 수 있는 화면이 없음</string>
-    <string name="set_missing">지금은 찾을 수 없음: 서랍에서 빼려면 해제하세요</string>
+    <string name="set_missing">지금은 찾을 수 없음: 서랍에서 빼세요</string>
+    <string name="set_add">서랍에 추가</string>
+    <string name="set_remove">서랍에서 빼기</string>
     <string name="set_up">위로 이동</string>
     <string name="set_down">아래로 이동</string>
     <string name="set_refresh">새로고침</string>
     <string name="set_back">뒤로</string>
-    <string name="set_count">서랍에 있는 바로가기: %1$s/%2$s개</string>
 
     <!-- settings: the pull area -->
-    <string name="set_area">당겨 내릴 위치</string>
+    <string name="set_area">당기는 영역</string>
+    <string name="set_edge">가장자리</string>
+    <string name="set_edge_top">위쪽</string>
+    <string name="set_edge_top_more">위쪽 가장자리에서 아래로 당깁니다</string>
+    <string name="set_edge_bottom">아래쪽</string>
+    <string name="set_edge_bottom_more">아래쪽 가장자리에서 위로 당깁니다</string>
+    <string name="set_part">가장자리의 어느 부분</string>
     <string name="set_area_left">왼쪽</string>
     <string name="set_area_center">가운데</string>
     <string name="set_area_right">오른쪽</string>
     <string name="set_area_full">가장자리 전체</string>
-    <string name="set_area_left_more">위쪽 가장자리의 왼쪽 3분의 1</string>
-    <string name="set_area_center_more">위쪽 가장자리의 가운데 3분의 1</string>
-    <string name="set_area_right_more">위쪽 가장자리의 오른쪽 3분의 1</string>
-    <string name="set_area_full_more">위쪽 가장자리 전체</string>
-    <string name="set_area_info">위쪽 가장자리의 이 부분에서 아래로 쓸어내리세요. 이곳을 누르면 서랍으로 전달되므로, 화면에서 누를 것이 없는 곳에 두세요.</string>
-    <string name="set_area_size">당기는 영역</string>
-    <string name="set_area_thin">얇게</string>
-    <string name="set_area_normal">보통</string>
-    <string name="set_area_wide">넓게</string>
-    <string name="set_area_px">%1$s dp(%2$s픽셀)</string>
-    <string name="set_area_size_info">위쪽 가장자리를 따라 있는 띠의 높이입니다. 얇을수록 아래 화면의 터치를 덜 가로챕니다.</string>
+    <string name="set_area_left_more">왼쪽 3분의 1</string>
+    <string name="set_area_center_more">가운데 3분의 1</string>
+    <string name="set_area_right_more">오른쪽 3분의 1</string>
+    <string name="set_area_full_more">전부</string>
+    <string name="set_area_info">당기는 영역을 누르면 아래 화면이 아니라 서랍으로 전달되므로, 화면에서 누를 것이 없는 곳에 두세요.</string>
     <string name="set_handle">당길 위치에 막대 표시</string>
-    <string name="set_on">서랍 켜기</string>
+
+    <!-- settings: auto close -->
+    <string name="set_close">자동 닫기</string>
+    <string name="set_close_after">저절로 닫히기까지의 시간</string>
+    <string name="set_close_secs">%1$s초</string>
+    <string name="set_close_default">기본값</string>
+    <string name="set_close_never">안 함</string>
+    <string name="set_close_never_more">바깥쪽을 누르거나 밀어서 닫을 때까지</string>
+    <string name="set_close_info">열린 서랍을 이 시간 동안 아무도 만지지 않으면 저절로 닫힙니다.</string>
+
+    <!-- settings: colors -->
     <string name="set_theme">색상</string>
     <string name="set_theme_auto">자동</string>
     <string name="set_theme_day">주간</string>
@@ -49,16 +64,17 @@
     <string name="set_theme_night_more">항상 어두운 색상</string>
     <string name="set_car_day">지금 차량 화면은 주간 모드입니다.</string>
     <string name="set_car_night">지금 차량 화면은 야간 모드입니다.</string>
-    <string name="set_try">서랍 열기</string>
 
     <!-- settings: status -->
     <string name="set_status">상태</string>
+    <string name="set_on">서랍 켜기</string>
+    <string name="set_try">서랍 열기</string>
     <string name="set_status_info">로그를 USB에 저장하면 USB 메모리에 DRAWER 폴더가 만들어지고, 로그와 설치된 항목 목록이 저장됩니다. 개인 정보는 들어 있지 않습니다.</string>
     <string name="st_running">서랍이 준비되었습니다</string>
     <string name="st_off">서랍이 꺼져 있습니다</string>
     <string name="st_no_overlay">서랍을 다른 화면 위에 표시할 수 없습니다: %1$s</string>
     <string name="st_crashed">서랍이 %1$s번 비정상 종료되어 헤드유닛을 다시 시작할 때까지 꺼져 있습니다. 로그를 USB에 저장해 알려 주세요.</string>
-    <string name="st_found">NEMESIS 패키지 %1$s개, HMG-API 모드 %2$s개, 앱 %3$s개를 찾았습니다</string>
+    <string name="st_found">NEMESIS 패키지: %1$s · HMG-API: %2$s · 앱: %3$s</string>
     <string name="st_no_nemesis">NEMESIS를 찾을 수 없습니다: 해당 패키지가 표시되지 않습니다.</string>
     <string name="st_no_root">NEMESIS 루트 권한이 응답하지 않았습니다: 일부 패키지가 빠졌을 수 있습니다.</string>
     <string name="st_no_hmgapi">HMG-API를 찾을 수 없습니다: 모드가 표시되지 않습니다.</string>

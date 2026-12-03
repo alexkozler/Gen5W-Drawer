@@ -11,25 +11,35 @@ import java.util.Map;
  * file does not lose what it does not know.
  *
  *   shortcuts=nemesis:eqengine,hmgapi:com.example.mod,app:com.foo/com.foo.Main  (in drawer order)
- *   area=center | left | right | full   (where along the top edge a pull starts)
- *   area_dp=10                          (how far down from the top edge a pull may start)
+ *   edge=top | bottom                   (the drawer comes down from the top edge, or up from the bottom)
+ *   area=center | left | right | full   (where along that edge a pull starts)
  *   handle=0 | 1                        (a faint bar shows where to pull)
  *   on=1 | 0                            (the pull area is there at all)
- *   theme=auto | day | night            (colours: auto follows the car's day/night display)
+ *   theme=auto | day | night            (colors: auto follows the car's day/night display)
+ *   close=8 | 12 | 20 | 0               (an open drawer nobody touches closes after this many seconds; 0 never)
+ *
+ * Before 0.2 the pull area's height was a setting too (area_dp=6..24): it is 16 dp now, the only one that
+ * worked well in the car, and an old area_dp line is dropped.
  */
 final class Prefs {
     /** The most shortcuts in the drawer. */
     static final int MAX = 6;
+    static final String[] EDGES = {"top", "bottom"};
     static final String[] AREAS = {"left", "center", "right", "full"};
-    static final int AREA_DP_MIN = 6, AREA_DP_MAX = 24, AREA_DP_DEFAULT = 10;
+    /** How far into the screen from its edge a pull may start (dp). */
+    static final int AREA_DP = 16;
     static final String[] THEMES = {"auto", "day", "night"};
+    /** The auto close times offered (seconds; 0 is never), and the default. */
+    static final int[] CLOSES = {8, 12, 20, 0};
+    static final int CLOSE_DEFAULT = 8;
 
     final List<String> shortcuts = new ArrayList<String>();
+    String edge = "top";
     String area = "center";
-    int areaDp = AREA_DP_DEFAULT;
     boolean handle = false;
     boolean on = true;
     String theme = "auto";
+    int close = CLOSE_DEFAULT;
     /** Lines this version does not know, kept as they were. */
     private final Map<String, String> rest = new LinkedHashMap<String, String>();
 
@@ -47,19 +57,20 @@ final class Prefs {
                     s = s.trim();
                     if (s.length() > 0 && !p.shortcuts.contains(s) && p.shortcuts.size() < MAX) p.shortcuts.add(s);
                 }
+            } else if (k.equals("edge")) {
+                for (String e : EDGES) if (e.equals(v)) p.edge = v;
             } else if (k.equals("area")) {
                 for (String a : AREAS) if (a.equals(v)) p.area = v;
             } else if (k.equals("area_dp")) {
-                try {
-                    p.areaDp = Math.max(AREA_DP_MIN, Math.min(AREA_DP_MAX, Integer.parseInt(v)));
-                } catch (NumberFormatException ignored) {
-                }
+                // (before 0.2: the height is fixed now)
             } else if (k.equals("handle")) {
                 p.handle = v.equals("1");
             } else if (k.equals("on")) {
                 p.on = !v.equals("0");
             } else if (k.equals("theme")) {
                 for (String t : THEMES) if (t.equals(v)) p.theme = v;
+            } else if (k.equals("close")) {
+                for (int c : CLOSES) if (("" + c).equals(v)) p.close = c;
             } else {
                 p.rest.put(k, v);
             }
@@ -71,16 +82,21 @@ final class Prefs {
         StringBuilder sb = new StringBuilder();
         sb.append("shortcuts=");
         for (int i = 0; i < shortcuts.size(); i++) sb.append(i == 0 ? "" : ",").append(shortcuts.get(i));
+        sb.append("\nedge=").append(edge);
         sb.append("\narea=").append(area);
-        sb.append("\narea_dp=").append(areaDp);
         sb.append("\nhandle=").append(handle ? 1 : 0);
         sb.append("\non=").append(on ? 1 : 0);
         sb.append("\ntheme=").append(theme);
+        sb.append("\nclose=").append(close);
         for (Map.Entry<String, String> e : rest.entrySet()) sb.append('\n').append(e.getKey()).append('=').append(e.getValue());
         return sb.append('\n').toString();
     }
 
-    /** Night colours for a theme choice: "day" and "night" as they say, anything else as the car's display (carNight). */
+    boolean bottom() {
+        return "bottom".equals(edge);
+    }
+
+    /** Night colors for a theme choice: "day" and "night" as they say, anything else as the car's display (carNight). */
     static boolean night(String theme, boolean carNight) {
         if ("day".equals(theme)) return false;
         if ("night".equals(theme)) return true;
@@ -89,9 +105,7 @@ final class Prefs {
 
     /** Adds a shortcut at the end; false when the drawer is full or it is already there. */
     boolean add(String key) {
-        if (shortcuts.contains(key) || shortcuts.size() >= MAX || key.indexOf(',') >= 0 || key.indexOf('\n') >= 0) return false;
-        shortcuts.add(key);
-        return true;
+        return !shortcuts.contains(key) && place(key, shortcuts.size());
     }
 
     void remove(String key) {
@@ -104,6 +118,43 @@ final class Prefs {
         if (i < 0 || j < 0 || j >= shortcuts.size()) return false;
         shortcuts.set(i, shortcuts.get(j));
         shortcuts.set(j, key);
+        return true;
+    }
+
+    /**
+     * Puts a shortcut at place at (0 first) in the drawer as it is now, counting the shortcut itself where it
+     * is (a drop between two rows): one already there moves, a new one is added when there is room. False
+     * when nothing changed.
+     */
+    boolean place(String key, int at) {
+        if (key == null || key.length() == 0 || key.indexOf(',') >= 0 || key.indexOf('\n') >= 0) return false;
+        int i = shortcuts.indexOf(key);
+        if (i < 0 && shortcuts.size() >= MAX) return false;
+        at = Math.max(0, Math.min(shortcuts.size(), at));
+        if (i >= 0) {
+            // taken out first: the places after it move up one
+            if (at > i) at--;
+            if (at == i) return false;
+            shortcuts.remove(i);
+        }
+        shortcuts.add(at, key);
+        return true;
+    }
+
+    /**
+     * Saved shortcuts for things now listed under another key (Dedupe: a duplicate left out) take that key,
+     * in the same place; one whose new key is already in the drawer goes. True when anything changed.
+     */
+    boolean rename(Map<String, String> moved) {
+        if (moved == null || moved.isEmpty()) return false;
+        List<String> now = new ArrayList<String>();
+        for (String k : shortcuts) {
+            String to = moved.containsKey(k) ? moved.get(k) : k;
+            if (to != null && !now.contains(to)) now.add(to);
+        }
+        if (now.equals(shortcuts)) return false;
+        shortcuts.clear();
+        shortcuts.addAll(now);
         return true;
     }
 }

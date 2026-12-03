@@ -23,9 +23,9 @@ import java.util.List;
 /**
  * The drawer itself: two windows over every screen, owned by this service.
  *
- * - The pull area (PullStrip): thin and invisible, along the top edge. A finger that goes down there
- *   and moves down pulls the drawer after it.
- * - The drawer (Shade): the whole screen, dimmed, with the card of shortcuts coming down from the top.
+ * - The pull area (PullStrip): thin and invisible, along the top edge (or the bottom one). A finger that
+ *   goes down there and moves into the screen pulls the drawer after it.
+ * - The drawer (Shade): the whole screen, dimmed, with the card of shortcuts coming out of that edge.
  *   Added once and kept hidden (no picture, no touches) while closed, so a pull follows the finger at once.
  *
  * Both are TYPE_SYSTEM_ALERT windows, over the app in front (Android Auto and CarPlay too). While the
@@ -37,9 +37,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     static final String CLOSE = "com.gen5w.drawer.CLOSE";
 
     static final int TYPE = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-    /** An open drawer nobody touches closes after this long (it should not sit over the map). */
-    static final long IDLE_MS = 12000;
-    /** The pull area's share of the top edge for left / center / right. */
+    /** The pull area's share of its edge for left / center / right. */
     static final float AREA_SHARE = 1f / 3f;
 
     private static volatile String problem;
@@ -62,10 +60,13 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     private boolean painted;
     private Catalog.Result catalog;
     private final List<Entry> shown = new ArrayList<Entry>();
+    /** Where the pull area was put last (for the log). */
+    private String placed;
 
+    /** An open drawer nobody touches closes after the settings' time (it should not sit over the map), unless that is never. */
     private final Runnable idle = new Runnable() {
         public void run() {
-            DLog.i("drawer closed: not touched for " + IDLE_MS / 1000 + " s");
+            DLog.i("drawer closed: not touched for " + prefs.close + " s");
             shade.closeNow();
         }
     };
@@ -130,6 +131,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
                     public void run() {
                         prefs = p;
                         catalog = r;
+                        prefs.rename(r.moved);
                         apply();
                     }
                 });
@@ -160,6 +162,8 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
             public void run() {
                 if (!running) return;
                 catalog = now;
+                // (Catalog.load moved the saved ones too)
+                prefs.rename(now.moved);
                 Icons.forget();
                 apply();
                 if (now.partial && retries < RETRIES) {
@@ -198,6 +202,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
                     public void run() {
                         prefs = p;
                         catalog = r;
+                        prefs.rename(r.moved);
                         Icons.forget();
                         apply();
                     }
@@ -244,7 +249,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         Ui.palette(night);
         if (night != painted) {
             painted = night;
-            DLog.i("colours: " + (night ? "night" : "day") + " (choice " + prefs.theme + ", car display "
+            DLog.i("colors: " + (night ? "night" : "day") + " (choice " + prefs.theme + ", car display "
                     + (Ui.carNight(getResources().getConfiguration()) ? "night" : "day") + ")");
             shade.paint();
             strip.invalidate();
@@ -258,7 +263,9 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
                 icons.add(Icons.of(this, e, Ui.dp(this, TileView.ICON_DP)));
             }
         }
-        shade.fill(shown, icons, prefs.area);
+        // moved to the other edge: an open drawer closes first
+        if (prefs.bottom() != shade.bottom() && shadeShown) shade.snapClosed();
+        shade.fill(shown, icons, prefs.area, prefs.bottom());
         if (!camera.on()) addShade();
         placeStrip();
     }
@@ -334,7 +341,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         }
     }
 
-    /** The pull area: there unless it is off or the camera may be showing; where and how big the settings say. */
+    /** The pull area: there unless it is off or the camera may be showing; along the edge and the part of it the settings say. */
     private void placeStrip() {
         if (!running || !prefs.on || camera.on() || !shadeAdded) {
             removeStrip();
@@ -342,8 +349,10 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         }
         DisplayMetrics dm = getResources().getDisplayMetrics();
         int w = "full".equals(prefs.area) ? WindowManager.LayoutParams.MATCH_PARENT : Math.round(dm.widthPixels * AREA_SHARE);
-        int h = Ui.dp(this, prefs.areaDp);
-        int g = Gravity.TOP | ("left".equals(prefs.area) ? Gravity.LEFT : "right".equals(prefs.area) ? Gravity.RIGHT : Gravity.CENTER_HORIZONTAL);
+        int h = Ui.dp(this, Prefs.AREA_DP);
+        int g = (prefs.bottom() ? Gravity.BOTTOM : Gravity.TOP)
+                | ("left".equals(prefs.area) ? Gravity.LEFT : "right".equals(prefs.area) ? Gravity.RIGHT : Gravity.CENTER_HORIZONTAL);
+        String where = prefs.edge + " " + prefs.area + ", " + Prefs.AREA_DP + " dp (" + h + " px)";
         if (stripLp == null) {
             stripLp = new WindowManager.LayoutParams(w, h, TYPE,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
@@ -359,14 +368,17 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         if (stripBlocked) stripLp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         else stripLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         strip.setHandle(prefs.handle);
+        strip.setEdge(prefs.bottom());
         try {
             if (stripAdded) {
                 wm.updateViewLayout(strip, stripLp);
+                if (!where.equals(placed)) DLog.i("pull area moved: " + where);
             } else {
                 wm.addView(strip, stripLp);
                 stripAdded = true;
-                DLog.i("pull area added: " + prefs.area + ", " + prefs.areaDp + " dp");
+                DLog.i("pull area added: " + where);
             }
+            placed = where;
         } catch (Throwable t) {
             problem = String.valueOf(t.getMessage() != null ? t.getMessage() : t);
             DLog.e("pull area refused", t);
@@ -422,7 +434,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
 
     public void touched() {
         Bg.cancel(idle);
-        if (shadeShown) Bg.mainLater(idle, IDLE_MS);
+        if (shadeShown && prefs.close > 0) Bg.mainLater(idle, prefs.close * 1000L);
     }
 
     public void closed() {

@@ -7,11 +7,11 @@ import android.graphics.Path;
 import android.view.View;
 
 /**
- * A rounded button with a chevron on it (up, down or back), drawn: the car's fonts may not have arrow
- * characters. In the colours set now (Ui.palette); the view is the touch target.
+ * A rounded button with a chevron on it (up, down or back) or an arrow (left, right), drawn: the car's fonts
+ * may not have arrow characters. In the colors set now (Ui.palette); the view is the touch target.
  */
 final class Glyph extends View {
-    static final int UP = 0, DOWN = 1, BACK = 2;
+    static final int UP = 0, DOWN = 1, BACK = 2, LEFT = 3, RIGHT = 4;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -43,6 +43,14 @@ final class Glyph extends View {
             path.moveTo(cx - a, cy - h);
             path.lineTo(cx, cy + h);
             path.lineTo(cx + a, cy - h);
+        } else if (dir == LEFT || dir == RIGHT) {
+            // a shaft with its head: into the drawer (right) or out of it (left)
+            float s = dir == RIGHT ? 1 : -1, len = 10 * d, head = 6 * d;
+            path.moveTo(cx - s * len, cy);
+            path.lineTo(cx + s * len, cy);
+            path.moveTo(cx + s * (len - head), cy - head);
+            path.lineTo(cx + s * len, cy);
+            path.lineTo(cx + s * (len - head), cy + head);
         } else {
             path.moveTo(cx + h, cy - a);
             path.lineTo(cx - h, cy);

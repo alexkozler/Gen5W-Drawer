@@ -1,16 +1,19 @@
 package com.gen5w.drawer;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.DragEvent;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -22,41 +25,55 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The drawer's settings (what NEMESIS Manager and HMG-API open, and the drawer's cog), laid out like the
- * car's own settings: the title along the top, the pages on the left, the open page's list in the middle
- * and a few words about it on the right. The pages: which shortcuts are in the drawer and in what order,
- * where along the top edge the pull starts, how tall the pull area is, the colours, and the status.
+ * The drawer's settings (what NEMESIS Manager and HMG-API open, and the drawer's gear), laid out like the
+ * car's own settings: the title along the top, the pages on the left, the open page on the right. Full
+ * screen, with its own back button. The pages:
+ *
+ * - Shortcuts: two columns, what can be added on the left and what is in the drawer on the right. An
+ *   arrow (or a tap on the row) adds one, another takes it out, up and down set the order; a row can also
+ *   be held and dragged across or up and down.
+ * - Pull Area: the top or the bottom edge, and which part of it.
+ * - Auto Close: how long an open drawer nobody touches stays open.
+ * - Colors: day, night, or as the car's display.
+ * - Status: whether the drawer is on and working, what it found, and the logs.
+ *
  * Every change is saved at once and the drawer follows it.
  */
 public final class SettingsActivity extends Activity {
-    private static final int SHORTCUTS = 0, PULL_FROM = 1, PULL_AREA = 2, COLOURS = 3, STATUS = 4;
-    private static final int[] PAGES = {R.string.drawer_title, R.string.set_area, R.string.set_area_size, R.string.set_theme,
-            R.string.set_status};
-    /** The pull area heights offered (dp). */
-    private static final int[] SIZES = {6, Prefs.AREA_DP_DEFAULT, 16};
+    private static final int SHORTCUTS = 0, PULL_AREA = 1, AUTO_CLOSE = 2, COLORS = 3, STATUS = 4;
+    private static final int[] PAGES = {R.string.drawer_title, R.string.set_area, R.string.set_close, R.string.set_theme, R.string.set_status};
     private static final String PAGE = "page";
 
     private Prefs prefs = new Prefs();
     private Catalog.Result found;
-    private LinearLayout rail, list, info;
-    private ScrollView listScroll, infoScroll;
+    private LinearLayout rail;
+    /** The open page, right of the page names. */
+    private FrameLayout content;
     /** On the status page: its dot and its words (null on the other pages). */
     private View statusDot;
     private TextView status, statusMore;
+    /** On the shortcuts page: Refresh, and the right column with its rows (for a drop between them). */
+    private TextView refreshButton;
+    private Rows inList;
+    private final List<View> inRows = new ArrayList<View>();
+    /** The row being dragged (shown faint until the drag ends). */
+    private View dragged;
     private int page = SHORTCUTS;
     private boolean busy;
     /** The settings have been read (the screen can be filled). */
     private boolean ready;
-    /** The colours the screen is in (true: night), or null before it is made. */
+    /** The colors the screen is in (true: night), or null before it is made. */
     private Boolean painted;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // full screen (the manifest's theme too): it has its own back button, and the room is better used
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         Store.init(this);
         L.init(this);
         if (b != null) page = Math.max(0, Math.min(PAGES.length - 1, b.getInt(PAGE, SHORTCUTS)));
-        // in the car's day or night colours until the settings are read
+        // in the car's day or night colors until the settings are read
         paint();
         Bg.run(new Runnable() {
             public void run() {
@@ -66,6 +83,7 @@ public final class SettingsActivity extends Activity {
                     public void run() {
                         prefs = p;
                         found = r;
+                        prefs.rename(r.moved);
                         ready = true;
                         paint();
                         build();
@@ -91,7 +109,7 @@ public final class SettingsActivity extends Activity {
         if (ready) build();
     }
 
-    /** Makes the screen's frame again when the colours it should be in (the choice, the car's display) are not the ones it has. */
+    /** Makes the screen's frame again when the colors it should be in (the choice, the car's display) are not the ones it has. */
     private void paint() {
         boolean night = Ui.nightFor(this, prefs.theme);
         Ui.palette(night);
@@ -106,9 +124,8 @@ public final class SettingsActivity extends Activity {
         root.setBackgroundColor(Ui.BG);
         int hair = Ui.hairline(this);
 
-        // along the top: back on the left, the title in the middle, Refresh on the right
+        // along the top: back on the left, the title in the middle
         FrameLayout top = new FrameLayout(this);
-        int side = Ui.dp(this, 16);
         Glyph back = new Glyph(this, Glyph.BACK, new View.OnClickListener() {
             public void onClick(View v) {
                 finish();
@@ -116,27 +133,17 @@ public final class SettingsActivity extends Activity {
         });
         back.setContentDescription(L.s(R.string.set_back));
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 48), Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        bl.leftMargin = side;
+        bl.leftMargin = Ui.dp(this, 16);
         top.addView(back, bl);
         TextView title = Ui.line(this, L.s(R.string.set_title, Version.NAME), 24, Ui.TITLE, false);
         title.setGravity(Gravity.CENTER);
-        // (clear of the buttons on either side)
-        title.setPadding(Ui.dp(this, 200), 0, Ui.dp(this, 200), 0);
+        // (clear of the back button)
+        title.setPadding(Ui.dp(this, 100), 0, Ui.dp(this, 100), 0);
         top.addView(title, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        TextView refresh = Ui.button(this, L.s(R.string.set_refresh), new View.OnClickListener() {
-            public void onClick(View v) {
-                refresh();
-            }
-        });
-        refresh.setMinHeight(Ui.dp(this, 48));
-        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48),
-                Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        rl.rightMargin = side;
-        top.addView(refresh, rl);
         root.addView(top, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 60)));
         root.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, hair));
 
-        // below: the pages | the open page's list | a few words about it
+        // below: the pages | the open page
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.HORIZONTAL);
         ScrollView railScroll = new ScrollView(this);
@@ -145,22 +152,21 @@ public final class SettingsActivity extends Activity {
         railScroll.addView(rail);
         body.addView(railScroll, new LinearLayout.LayoutParams(Ui.dp(this, 245), LinearLayout.LayoutParams.MATCH_PARENT));
         body.addView(Ui.divider(this), new LinearLayout.LayoutParams(hair, LinearLayout.LayoutParams.MATCH_PARENT));
-        listScroll = new ScrollView(this);
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        listScroll.addView(list);
-        body.addView(listScroll, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
-        body.addView(Ui.divider(this), new LinearLayout.LayoutParams(hair, LinearLayout.LayoutParams.MATCH_PARENT));
-        infoScroll = new ScrollView(this);
-        info = new LinearLayout(this);
-        info.setOrientation(LinearLayout.VERTICAL);
-        info.setPadding(Ui.dp(this, 32), Ui.dp(this, 28), Ui.dp(this, 32), Ui.dp(this, 28));
-        infoScroll.addView(info);
-        body.addView(infoScroll, new LinearLayout.LayoutParams(Ui.dp(this, 425), LinearLayout.LayoutParams.MATCH_PARENT));
+        content = new FrameLayout(this);
+        body.addView(content, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
         root.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
+        forget();
+    }
+
+    /** The views of the page that was open are gone. */
+    private void forget() {
         statusDot = null;
         status = statusMore = null;
+        refreshButton = null;
+        inList = null;
+        inRows.clear();
+        dragged = null;
     }
 
     @Override
@@ -173,19 +179,17 @@ public final class SettingsActivity extends Activity {
 
     private void build() {
         buildRail();
-        list.removeAllViews();
-        info.removeAllViews();
-        statusDot = null;
-        status = statusMore = null;
+        content.removeAllViews();
+        forget();
         switch (page) {
-        case PULL_FROM:
-            buildPullFrom();
-            break;
         case PULL_AREA:
             buildPullArea();
             break;
-        case COLOURS:
-            buildColours();
+        case AUTO_CLOSE:
+            buildAutoClose();
+            break;
+        case COLORS:
+            buildColors();
             break;
         case STATUS:
             buildStatus();
@@ -213,15 +217,73 @@ public final class SettingsActivity extends Activity {
                     if (page == p) return;
                     page = p;
                     build();
-                    listScroll.scrollTo(0, 0);
-                    infoScroll.scrollTo(0, 0);
                 }
             });
             rail.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
     }
 
-    /** One row of the middle list: 72 dp high at least, tinted when it is the chosen one. */
+    // ------------------------------------------------------------------ the page's parts
+
+    /** The open page's columns go in this, side by side. */
+    private LinearLayout columns() {
+        LinearLayout h = new LinearLayout(this);
+        h.setOrientation(LinearLayout.HORIZONTAL);
+        content.addView(h, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        return h;
+    }
+
+    private void line(LinearLayout cols) {
+        cols.addView(Ui.divider(this), new LinearLayout.LayoutParams(Ui.hairline(this), LinearLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    /** A column: a header that stays put (or none) over a list that scrolls. Returns the list (its parent is the ScrollView). */
+    private Rows column(LinearLayout cols, LinearLayout.LayoutParams lp, View header) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        if (header != null) {
+            col.addView(header, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            col.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.hairline(this)));
+        }
+        ScrollView s = new ScrollView(this);
+        Rows list = new Rows();
+        s.addView(list);
+        col.addView(s, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        cols.addView(col, lp);
+        return list;
+    }
+
+    private LinearLayout.LayoutParams half() {
+        return new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+    }
+
+    /** The column of a few words on the right of a list page. */
+    private LinearLayout info(LinearLayout cols) {
+        LinearLayout info = column(cols, new LinearLayout.LayoutParams(Ui.dp(this, 425), LinearLayout.LayoutParams.MATCH_PARENT), null);
+        info.setPadding(Ui.dp(this, 32), Ui.dp(this, 28), Ui.dp(this, 32), Ui.dp(this, 28));
+        return info;
+    }
+
+    /** A column's header: its name, a line under it (or none), and room on the right for a button or a count. */
+    private LinearLayout header(String name, String more) {
+        LinearLayout h = new LinearLayout(this);
+        h.setOrientation(LinearLayout.HORIZONTAL);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        h.setPadding(Ui.dp(this, 24), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
+        h.setMinimumHeight(Ui.dp(this, 64));
+        LinearLayout w = new LinearLayout(this);
+        w.setOrientation(LinearLayout.VERTICAL);
+        w.addView(Ui.line(this, name, 20, Ui.TITLE, false));
+        if (more != null) {
+            TextView m = Ui.line(this, more, 16, Ui.TEXT2, false);
+            m.setPadding(0, Ui.dp(this, 4), 0, 0);
+            w.addView(m);
+        }
+        h.addView(w, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        return h;
+    }
+
+    /** One row of a list: 72 dp high at least, tinted when it is the chosen one. */
     private LinearLayout row(boolean selected, View.OnClickListener l) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -236,8 +298,8 @@ public final class SettingsActivity extends Activity {
         return r;
     }
 
-    /** Puts a row in the list, with a line under it. */
-    private void add(View row) {
+    /** Puts a row in a list, with a line under it. */
+    private void add(LinearLayout list, View row) {
         list.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         list.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.hairline(this)));
     }
@@ -249,13 +311,13 @@ public final class SettingsActivity extends Activity {
         row.addView(new Mark(this, kind, on, can), lp);
     }
 
-    /** A row's words, taking the rest of it: its name, and a second line under it (or none). */
-    private void words(LinearLayout row, String name, String more, boolean dim) {
+    /** A row's words, taking the rest of it: its name, and a second line under it (or none); smaller in a half-width column. */
+    private void words(LinearLayout row, String name, String more, boolean small) {
         LinearLayout w = new LinearLayout(this);
         w.setOrientation(LinearLayout.VERTICAL);
-        w.addView(Ui.line(this, name, 24, dim ? Ui.TEXT2 : Ui.TEXT, false));
+        w.addView(Ui.line(this, name, small ? 22 : 24, Ui.TEXT, false));
         if (more != null) {
-            TextView s = Ui.text(this, more, 18, Ui.TEXT2, false);
+            TextView s = Ui.text(this, more, small ? 16 : 18, Ui.TEXT2, false);
             s.setMaxLines(2);
             s.setEllipsize(TextUtils.TruncateAt.END);
             s.setPadding(0, Ui.dp(this, 5), 0, 0);
@@ -265,23 +327,23 @@ public final class SettingsActivity extends Activity {
     }
 
     /** A row of a radio list. */
-    private void choice(String name, String more, boolean on, View.OnClickListener l) {
+    private void choice(LinearLayout list, String name, String more, boolean on, View.OnClickListener l) {
         LinearLayout r = row(on, l);
         mark(r, Mark.RADIO, on, true);
         words(r, name, more, false);
-        add(r);
+        add(list, r);
     }
 
     /** A row with a tick box. */
-    private void tick(String name, boolean on, View.OnClickListener l) {
+    private void tick(LinearLayout list, String name, boolean on, View.OnClickListener l) {
         LinearLayout r = row(false, l);
         mark(r, Mark.BOX, on, true);
         words(r, name, null, false);
-        add(r);
+        add(list, r);
     }
 
-    /** A few words on the right. */
-    private TextView note(String s, int color) {
+    /** A few words in the info column. */
+    private TextView note(LinearLayout info, String s, int color) {
         TextView t = Ui.text(this, s, 18, color, false);
         t.setLineSpacing(0, 1.25f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -290,56 +352,74 @@ public final class SettingsActivity extends Activity {
         return t;
     }
 
+    /** A few words in a list, where its rows would be (an empty list, a column's note). */
+    private void say(LinearLayout list, String s, int color) {
+        TextView t = Ui.text(this, s, 18, color, false);
+        t.setLineSpacing(0, 1.25f);
+        t.setPadding(Ui.dp(this, 24), Ui.dp(this, 18), Ui.dp(this, 24), Ui.dp(this, 18));
+        list.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    private View glyph(int kind, int description, boolean can, View.OnClickListener l) {
+        Glyph b = new Glyph(this, kind, l);
+        b.setEnabled(can);
+        b.setAlpha(can ? 1f : 0.35f);
+        b.setContentDescription(L.s(description));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 52));
+        lp.leftMargin = Ui.dp(this, 8);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
     // ------------------------------------------------------------------ the shortcuts
 
     private void buildShortcuts() {
         List<Entry> all = found == null ? new ArrayList<Entry>() : found.all;
-        // the chosen ones first, in the drawer's order, then the rest by name
-        List<Entry> shown = new ArrayList<Entry>();
-        List<Entry> chosen = new ArrayList<Entry>();
-        for (String k : prefs.shortcuts) {
-            Entry e = find(all, k);
-            // one that is gone still takes a place in the drawer's 6 until it is unticked
-            Entry s = e != null ? e : Entry.missing(k);
-            shown.add(s);
-            chosen.add(s);
-        }
-        for (Entry e : all) if (!shown.contains(e)) shown.add(e);
         boolean full = prefs.shortcuts.size() >= Prefs.MAX;
-        if (shown.isEmpty()) {
-            LinearLayout r = row(false, null);
-            words(r, L.s(R.string.set_none_found), null, true);
-            add(r);
-        }
-        for (Entry e : shown) add(shortcut(e, full));
+        LinearLayout cols = columns();
 
-        // on the right: how it works, how many are in, and the drawer's row of icons
-        note(L.s(R.string.set_list_hint), Ui.TEXT2);
-        if (full) note(L.s(R.string.set_full), Ui.WARN);
-        note(L.s(R.string.set_count, "" + prefs.shortcuts.size(), "" + Prefs.MAX), Ui.TEXT2);
-        if (!chosen.isEmpty()) {
-            LinearLayout icons = new LinearLayout(this);
-            icons.setOrientation(LinearLayout.HORIZONTAL);
-            GradientDrawable g = new GradientDrawable();
-            float r = Ui.dp(this, 12);
-            g.setColor(Ui.PANEL);
-            g.setStroke(Ui.hairline(this), Ui.PANEL_LINE);
-            g.setCornerRadii(new float[] {0, 0, 0, 0, r, r, r, r});
-            icons.setBackground(g);
-            icons.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 12));
-            int s = Ui.dp(this, 40);
-            for (Entry e : chosen) {
-                ImageView iv = new ImageView(this);
-                iv.setImageDrawable(Icons.of(this, e, s));
-                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(s, s);
-                il.rightMargin = Ui.dp(this, 8);
-                icons.addView(iv, il);
+        // left: what can be added, with Refresh
+        LinearLayout lh = header(L.s(R.string.set_available), null);
+        refreshButton = Ui.button(this, L.s(R.string.set_refresh), new View.OnClickListener() {
+            public void onClick(View v) {
+                refresh();
             }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = Ui.dp(this, 16);
-            info.addView(icons, lp);
+        });
+        refreshButton.setTextSize(18);
+        refreshButton.setMinHeight(Ui.dp(this, 48));
+        showBusy();
+        lh.addView(refreshButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
+        LinearLayout out = column(cols, half(), lh);
+        line(cols);
+
+        // right: what is in the drawer, in its order
+        LinearLayout rh = header(L.s(R.string.set_in_drawer), L.s(R.string.set_drag_hint));
+        TextView count = Ui.line(this, L.s(R.string.set_count, "" + prefs.shortcuts.size(), "" + Prefs.MAX), 20, full ? Ui.WARN : Ui.TEXT2, false);
+        count.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
+        rh.addView(count);
+        inList = column(cols, half(), rh);
+
+        int avail = 0;
+        for (Entry e : all) {
+            if (prefs.shortcuts.contains(e.key) || !e.openable()) continue;
+            if (avail == 0 && full) say(out, L.s(R.string.set_full), Ui.WARN);
+            add(out, available(e, full));
+            avail++;
         }
+        if (avail == 0) say(out, L.s(all.isEmpty() ? R.string.set_none_found : R.string.set_all_in), Ui.TEXT2);
+
+        for (int i = 0; i < prefs.shortcuts.size(); i++) {
+            String k = prefs.shortcuts.get(i);
+            Entry e = find(all, k);
+            // one that is gone still takes a place in the drawer's 6 until it is taken out
+            View r = chosen(e != null ? e : Entry.missing(k), e == null, i);
+            add(inList, r);
+            inRows.add(r);
+        }
+        if (prefs.shortcuts.isEmpty()) say(inList, L.s(R.string.set_drawer_none), Ui.TEXT2);
+
+        ((View) out.getParent()).setOnDragListener(new OutDrop());
+        ((View) inList.getParent()).setOnDragListener(new InDrop());
     }
 
     private static Entry find(List<Entry> all, String key) {
@@ -347,108 +427,269 @@ public final class SettingsActivity extends Activity {
         return null;
     }
 
-    private View shortcut(final Entry e, boolean full) {
-        final int at = prefs.shortcuts.indexOf(e.key);
-        final boolean chosen = at >= 0;
-        final boolean gone = chosen && found != null && find(found.all, e.key) == null;
-        // a chosen one can always be unticked, even one that cannot be opened (any more)
-        boolean can = chosen || e.openable() && !full;
-        LinearLayout r = row(false, new View.OnClickListener() {
+    /** What a row's second line says it is: "NEMESIS package 1.2", "HMG-API mod", "App"; HMG-API's own app is "HMG-API". */
+    private String source(Entry e) {
+        if (HmgApi.APP_KEY.equals(e.key)) return L.s(R.string.set_src_hmgapi_app);
+        String src = L.s(e.source == Entry.NEMESIS ? R.string.set_src_nemesis : e.source == Entry.HMGAPI ? R.string.set_src_hmgapi
+                : R.string.set_src_app);
+        return e.version.length() > 0 ? L.s(R.string.set_src_version, src, e.version) : src;
+    }
+
+    /** A shortcut's picture, at the start of its row. */
+    private void icon(LinearLayout r, Entry e) {
+        ImageView iv = new ImageView(this);
+        int s = Ui.dp(this, 40);
+        iv.setImageDrawable(Icons.of(this, e, s));
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(s, s);
+        il.rightMargin = Ui.dp(this, 14);
+        r.addView(iv, il);
+    }
+
+    /** A row on the left: a tap on it or its arrow puts it in the drawer, while there is room. */
+    private View available(final Entry e, boolean full) {
+        View.OnClickListener in = new View.OnClickListener() {
             public void onClick(View v) {
-                if (chosen) prefs.remove(e.key);
-                else prefs.add(e.key);
+                if (prefs.add(e.key)) changed();
+            }
+        };
+        LinearLayout r = row(false, full ? null : in);
+        r.setPadding(Ui.dp(this, 20), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
+        r.setMinimumHeight(Ui.dp(this, 64));
+        icon(r, e);
+        words(r, e.name, source(e), true);
+        r.addView(glyph(Glyph.RIGHT, R.string.set_add, !full, in));
+        if (!full) draggable(r, e.key);
+        return r;
+    }
+
+    /** A row on the right: its arrows take it out or move it; gone: it is not installed now. */
+    private View chosen(final Entry e, boolean gone, int at) {
+        LinearLayout r = row(false, null);
+        r.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
+        r.setMinimumHeight(Ui.dp(this, 64));
+        View out = glyph(Glyph.LEFT, R.string.set_remove, true, new View.OnClickListener() {
+            public void onClick(View v) {
+                prefs.remove(e.key);
                 changed();
             }
         });
-        r.setEnabled(can);
-        mark(r, Mark.BOX, chosen, can);
-        ImageView iv = new ImageView(this);
-        iv.setImageDrawable(Icons.of(this, e, Ui.dp(this, 44)));
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setAlpha(e.openable() ? 1f : 0.4f);
-        LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44));
-        il.rightMargin = Ui.dp(this, 18);
-        r.addView(iv, il);
-        String src = L.s(e.source == Entry.NEMESIS ? R.string.set_src_nemesis : e.source == Entry.HMGAPI ? R.string.set_src_hmgapi
-                : R.string.set_src_app);
-        if (e.version.length() > 0) src = L.s(R.string.set_src_version, src, e.version);
-        if (gone) src = src + " · " + L.s(R.string.set_missing);
-        else if (!e.openable()) src = src + " · " + L.s(R.string.set_not_openable);
-        words(r, e.name, src, !e.openable());
-        if (chosen) {
-            r.addView(arrow(e, -1, at > 0));
-            r.addView(arrow(e, +1, at < prefs.shortcuts.size() - 1));
-        }
+        LinearLayout.LayoutParams ol = (LinearLayout.LayoutParams) out.getLayoutParams();
+        ol.leftMargin = 0;
+        ol.rightMargin = Ui.dp(this, 12);
+        r.addView(out);
+        icon(r, e);
+        words(r, e.name, gone ? L.s(R.string.set_missing) : source(e), true);
+        r.addView(arrow(e, -1, at > 0));
+        r.addView(arrow(e, +1, at < prefs.shortcuts.size() - 1));
+        draggable(r, e.key);
         return r;
     }
 
     private View arrow(final Entry e, final int by, boolean can) {
-        Glyph b = new Glyph(this, by < 0 ? Glyph.UP : Glyph.DOWN, new View.OnClickListener() {
+        return glyph(by < 0 ? Glyph.UP : Glyph.DOWN, by < 0 ? R.string.set_up : R.string.set_down, can, new View.OnClickListener() {
             public void onClick(View v) {
                 if (prefs.move(e.key, by)) changed();
             }
         });
-        b.setEnabled(can);
-        b.setAlpha(can ? 1f : 0.35f);
-        b.setContentDescription(L.s(by < 0 ? R.string.set_up : R.string.set_down));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 52));
-        lp.leftMargin = Ui.dp(this, 10);
-        b.setLayoutParams(lp);
-        return b;
+    }
+
+    // ------------------------------------------------------------------ dragging a shortcut
+
+    /** A row that is held can be dragged: to the other column, or up and down in the drawer's. */
+    private void draggable(View row, final String key) {
+        row.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                try {
+                    if (!v.startDrag(ClipData.newPlainText("shortcut", key), new View.DragShadowBuilder(v), key, 0)) return false;
+                } catch (Throwable t) {
+                    DLog.e("drag", t);
+                    return false;
+                }
+                dragged = v;
+                v.setAlpha(0.4f);
+                return true;
+            }
+        });
+    }
+
+    /** Scrolls a column when a drag is near its top or bottom. */
+    private void edgeScroll(View column, float y) {
+        int zone = Ui.dp(this, 56), step = Ui.dp(this, 14);
+        if (y < zone) column.scrollBy(0, -step);
+        else if (y > column.getHeight() - zone) column.scrollBy(0, step);
+    }
+
+    /** The drag is over: the row looks as it did, the mark goes. */
+    private void dragOver() {
+        if (dragged != null) dragged.setAlpha(1f);
+        dragged = null;
+        if (inList != null) inList.mark(-1);
+    }
+
+    /** A drop changes the settings once the drag's events are done with the views (they are made again). */
+    private void later(final String key, final int at) {
+        Bg.main(new Runnable() {
+            public void run() {
+                if (isFinishing()) return;
+                boolean done = at < 0 ? prefs.shortcuts.remove(key) : prefs.place(key, at);
+                if (done) changed();
+            }
+        });
+    }
+
+    /** The left column takes a shortcut dragged out of the drawer. */
+    private final class OutDrop implements View.OnDragListener {
+        public boolean onDrag(View v, DragEvent e) {
+            Object key = e.getLocalState();
+            switch (e.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                return key instanceof String && prefs.shortcuts.contains(key);
+            case DragEvent.ACTION_DRAG_ENTERED:
+                v.setBackgroundColor(Ui.SELECTED);
+                return true;
+            case DragEvent.ACTION_DRAG_LOCATION:
+                edgeScroll(v, e.getY());
+                return true;
+            case DragEvent.ACTION_DROP:
+                v.setBackgroundColor(Color.TRANSPARENT);
+                later((String) key, -1);
+                return true;
+            case DragEvent.ACTION_DRAG_EXITED:
+            case DragEvent.ACTION_DRAG_ENDED:
+                v.setBackgroundColor(Color.TRANSPARENT);
+                if (e.getAction() == DragEvent.ACTION_DRAG_ENDED) dragOver();
+                return true;
+            default:
+                return true;
+            }
+        }
+    }
+
+    /** The right column takes a shortcut dropped between its rows (a new one while there is room). */
+    private final class InDrop implements View.OnDragListener {
+        public boolean onDrag(View v, DragEvent e) {
+            Object key = e.getLocalState();
+            if (!(key instanceof String)) return false;
+            boolean can = prefs.shortcuts.contains(key) || prefs.shortcuts.size() < Prefs.MAX;
+            switch (e.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                // (also when it cannot go in: the drag's end still comes here)
+                return true;
+            case DragEvent.ACTION_DRAG_LOCATION:
+                if (can) mark(at(v, e.getY()));
+                edgeScroll(v, e.getY());
+                return true;
+            case DragEvent.ACTION_DROP:
+                if (inList != null) inList.mark(-1);
+                if (!can) return false;
+                later((String) key, at(v, e.getY()));
+                return true;
+            case DragEvent.ACTION_DRAG_EXITED:
+                if (inList != null) inList.mark(-1);
+                return true;
+            case DragEvent.ACTION_DRAG_ENDED:
+                dragOver();
+                return true;
+            default:
+                return true;
+            }
+        }
+
+        /** The place between the rows nearest the finger (y in the column). */
+        private int at(View column, float y) {
+            float in = y + column.getScrollY();
+            for (int i = 0; i < inRows.size(); i++) {
+                View r = inRows.get(i);
+                if (in < r.getTop() + r.getHeight() / 2f) return i;
+            }
+            return inRows.size();
+        }
+
+        /** A line where the shortcut would go. */
+        private void mark(int at) {
+            if (inList == null) return;
+            if (inRows.isEmpty()) inList.mark(Ui.dp(SettingsActivity.this, 4));
+            else if (at < inRows.size()) inList.mark(inRows.get(at).getTop());
+            else inList.mark(inRows.get(inRows.size() - 1).getBottom());
+        }
+    }
+
+    /** A column's list, which can show a line where a dragged shortcut would go (y, or -1 for none). */
+    private final class Rows extends LinearLayout {
+        private final Paint p = new Paint();
+        private int markY = -1;
+
+        Rows() {
+            super(SettingsActivity.this);
+            setOrientation(VERTICAL);
+        }
+
+        void mark(int y) {
+            if (y == markY) return;
+            markY = y;
+            invalidate();
+        }
+
+        @Override
+        protected void dispatchDraw(Canvas c) {
+            super.dispatchDraw(c);
+            if (markY < 0) return;
+            float d = Ui.density(getContext());
+            p.setColor(Ui.ACCENT);
+            c.drawRect(12 * d, Math.max(0, markY - 2 * d), getWidth() - 12 * d, markY + 2 * d, p);
+        }
     }
 
     // ------------------------------------------------------------------ the pull area
 
-    private void buildPullFrom() {
+    private void buildPullArea() {
+        LinearLayout cols = columns();
+        LinearLayout left = column(cols, half(), header(L.s(R.string.set_edge), null));
+        line(cols);
+        LinearLayout right = column(cols, half(), header(L.s(R.string.set_part), null));
+
+        int[] edges = {R.string.set_edge_top, R.string.set_edge_bottom};
+        int[] edgesMore = {R.string.set_edge_top_more, R.string.set_edge_bottom_more};
+        for (int i = 0; i < Prefs.EDGES.length; i++) {
+            final String edge = Prefs.EDGES[i];
+            choice(left, L.s(edges[i]), L.s(edgesMore[i]), edge.equals(prefs.edge), new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.edge = edge;
+                    changed();
+                }
+            });
+        }
+        tick(left, L.s(R.string.set_handle), prefs.handle, new View.OnClickListener() {
+            public void onClick(View v) {
+                prefs.handle = !prefs.handle;
+                changed();
+            }
+        });
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(Ui.dp(this, 300), Ui.dp(this, 112));
+        sl.setMargins(Ui.dp(this, 24), Ui.dp(this, 22), Ui.dp(this, 24), Ui.dp(this, 22));
+        left.addView(new Screen(), sl);
+
         int[] names = {R.string.set_area_left, R.string.set_area_center, R.string.set_area_right, R.string.set_area_full};
         int[] more = {R.string.set_area_left_more, R.string.set_area_center_more, R.string.set_area_right_more, R.string.set_area_full_more};
         for (int i = 0; i < Prefs.AREAS.length; i++) {
             final String a = Prefs.AREAS[i];
-            choice(L.s(names[i]), L.s(more[i]), a.equals(prefs.area), new View.OnClickListener() {
+            choice(right, L.s(names[i]), L.s(more[i]), a.equals(prefs.area), new View.OnClickListener() {
                 public void onClick(View v) {
                     prefs.area = a;
                     changed();
                 }
             });
         }
-        tick(L.s(R.string.set_handle), prefs.handle, new View.OnClickListener() {
-            public void onClick(View v) {
-                prefs.handle = !prefs.handle;
-                changed();
-            }
-        });
-        note(L.s(R.string.set_area_info), Ui.TEXT2);
-        edge();
+        say(right, L.s(R.string.set_area_info), Ui.TEXT2);
     }
 
-    private void buildPullArea() {
-        int[] names = {R.string.set_area_thin, R.string.set_area_normal, R.string.set_area_wide};
-        for (int i = 0; i < SIZES.length; i++) {
-            final int s = SIZES[i];
-            choice(L.s(names[i]), L.s(R.string.set_area_px, "" + s, "" + Ui.dp(this, s)), prefs.areaDp == s, new View.OnClickListener() {
-                public void onClick(View v) {
-                    prefs.areaDp = s;
-                    changed();
-                }
-            });
-        }
-        note(L.s(R.string.set_area_size_info), Ui.TEXT2);
-        edge();
-    }
-
-    /** The little screen on the right, with the pull area along its top edge. */
-    private void edge() {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 300), Ui.dp(this, 112));
-        lp.topMargin = Ui.dp(this, 22);
-        info.addView(new Edge(), lp);
-    }
-
-    /** A screen's outline, and the pull area where it is set now (its height drawn at half its size, so a thin one shows). */
-    private final class Edge extends View {
+    /** A screen's outline, and the pull area where it is set now (along the top or bottom edge, drawn at half its height). */
+    private final class Screen extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
 
-        Edge() {
+        Screen() {
             super(SettingsActivity.this);
         }
 
@@ -473,21 +714,46 @@ public final class SettingsActivity extends Activity {
             } else if ("right".equals(prefs.area)) {
                 x0 = s + 2 * third;
             }
-            float bar = Math.max(3 * d, prefs.areaDp * d * 0.5f);
+            float bar = Prefs.AREA_DP * d * 0.5f;
             p.setStyle(Paint.Style.FILL);
             p.setColor(Ui.ACCENT);
-            c.drawRect(x0, s, x1, s + bar, p);
+            if (prefs.bottom()) c.drawRect(x0, h - s - bar, x1, h - s, p);
+            else c.drawRect(x0, s, x1, s + bar, p);
         }
     }
 
-    // ------------------------------------------------------------------ the colours
+    // ------------------------------------------------------------------ auto close
 
-    private void buildColours() {
+    private void buildAutoClose() {
+        LinearLayout cols = columns();
+        LinearLayout list = column(cols, half(), header(L.s(R.string.set_close_after), null));
+        line(cols);
+        LinearLayout info = info(cols);
+        for (final int s : Prefs.CLOSES) {
+            String name = s == 0 ? L.s(R.string.set_close_never) : L.s(R.string.set_close_secs, "" + s);
+            String more = s == 0 ? L.s(R.string.set_close_never_more) : s == Prefs.CLOSE_DEFAULT ? L.s(R.string.set_close_default) : null;
+            choice(list, name, more, prefs.close == s, new View.OnClickListener() {
+                public void onClick(View v) {
+                    prefs.close = s;
+                    changed();
+                }
+            });
+        }
+        note(info, L.s(R.string.set_close_info), Ui.TEXT2);
+    }
+
+    // ------------------------------------------------------------------ the colors
+
+    private void buildColors() {
+        LinearLayout cols = columns();
+        LinearLayout list = column(cols, half(), null);
+        line(cols);
+        LinearLayout info = info(cols);
         int[] names = {R.string.set_theme_auto, R.string.set_theme_day, R.string.set_theme_night};
         int[] more = {R.string.set_theme_auto_more, R.string.set_theme_day_more, R.string.set_theme_night_more};
         for (int i = 0; i < Prefs.THEMES.length; i++) {
             final String t = Prefs.THEMES[i];
-            choice(L.s(names[i]), L.s(more[i]), t.equals(prefs.theme), new View.OnClickListener() {
+            choice(list, L.s(names[i]), L.s(more[i]), t.equals(prefs.theme), new View.OnClickListener() {
                 public void onClick(View v) {
                     prefs.theme = t;
                     changed();
@@ -495,13 +761,17 @@ public final class SettingsActivity extends Activity {
             });
         }
         // what Auto follows, as the car says it now
-        note(L.s(Ui.carNight(getResources().getConfiguration()) ? R.string.set_car_night : R.string.set_car_day), Ui.TEXT2);
+        note(info, L.s(Ui.carNight(getResources().getConfiguration()) ? R.string.set_car_night : R.string.set_car_day), Ui.TEXT2);
     }
 
     // ------------------------------------------------------------------ the status
 
     private void buildStatus() {
-        tick(L.s(R.string.set_on), prefs.on, new View.OnClickListener() {
+        LinearLayout cols = columns();
+        LinearLayout list = column(cols, half(), null);
+        line(cols);
+        LinearLayout info = info(cols);
+        tick(list, L.s(R.string.set_on), prefs.on, new View.OnClickListener() {
             public void onClick(View v) {
                 prefs.on = !prefs.on;
                 changed();
@@ -524,7 +794,7 @@ public final class SettingsActivity extends Activity {
         statusMore.setPadding(0, Ui.dp(this, 6), 0, 0);
         w.addView(statusMore);
         r.addView(w, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        add(r);
+        add(list, r);
 
         LinearLayout b = row(false, null);
         b.addView(Ui.button(this, L.s(R.string.set_try), new View.OnClickListener() {
@@ -539,8 +809,8 @@ public final class SettingsActivity extends Activity {
                 saveLogs();
             }
         }));
-        add(b);
-        note(L.s(R.string.set_status_info), Ui.TEXT2);
+        add(list, b);
+        note(info, L.s(R.string.set_status_info), Ui.TEXT2);
         showStatus();
     }
 
@@ -588,14 +858,22 @@ public final class SettingsActivity extends Activity {
                 });
             }
         });
-        // (the colours may be another choice now)
+        // (the colors may be another choice now)
         paint();
         build();
+    }
+
+    /** Refresh looks pressed down while the list is being read again. */
+    private void showBusy() {
+        if (refreshButton == null) return;
+        refreshButton.setEnabled(!busy);
+        refreshButton.setAlpha(busy ? 0.5f : 1f);
     }
 
     private void refresh() {
         if (busy) return;
         busy = true;
+        showBusy();
         Bg.run(new Runnable() {
             public void run() {
                 final Catalog.Result r = Catalog.load(getApplicationContext());
@@ -603,6 +881,8 @@ public final class SettingsActivity extends Activity {
                     public void run() {
                         busy = false;
                         found = r;
+                        // (Catalog.load moved the saved ones too)
+                        prefs.rename(r.moved);
                         Icons.forget();
                         if (!isFinishing()) build();
                         DrawerService.start(SettingsActivity.this, DrawerService.RELOAD);

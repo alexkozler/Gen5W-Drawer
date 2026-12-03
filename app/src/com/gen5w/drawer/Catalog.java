@@ -30,6 +30,8 @@ final class Catalog {
         /** NEMESIS or HMG-API did not answer: its part is the last list's (not saved). */
         boolean partial;
         long when;
+        /** Saved shortcuts for duplicates left out, and the keys they move to (Dedupe, Prefs.rename). */
+        final Map<String, String> moved = new LinkedHashMap<String, String>();
     }
 
     private static Result last;
@@ -41,6 +43,7 @@ final class Catalog {
         if (last != null) return last;
         Result r = new Result();
         String t = Store.read(new File(Store.dir(), "catalog.txt"), 512 * 1024);
+        List<Entry> nem = new ArrayList<Entry>(), hm = new ArrayList<Entry>(), apps = new ArrayList<Entry>();
         if (t != null) {
             for (String line : t.split("\n")) {
                 if (line.startsWith("#")) {
@@ -53,13 +56,13 @@ final class Catalog {
                     continue;
                 }
                 Entry e = Entry.of(line);
-                if (e != null && add(r, e)) {
-                    if (e.source == Entry.NEMESIS) r.nemesis++;
-                    else if (e.source == Entry.HMGAPI) r.hmgapi++;
-                    else r.apps++;
-                }
+                if (e == null) continue;
+                (e.source == Entry.NEMESIS ? nem : e.source == Entry.HMGAPI ? hm : apps).add(e);
             }
         }
+        // (a list saved by 0.1.0 still has the duplicates)
+        for (Entry e : Dedupe.merge(nem, hm, r.moved, new ArrayList<String>())) add(r, e);
+        for (Entry e : apps) add(r, e);
         last = r;
         return r;
     }
@@ -75,6 +78,7 @@ final class Catalog {
         covered.add(SELF_PKG);
 
         // NEMESIS
+        List<Entry> nem = new ArrayList<Entry>();
         r.nemesisThere = new File(Nemesis.CLI).exists();
         if (r.nemesisThere) {
             String[] out = Root.exec(Nemesis.CLI, "pkg-list");
@@ -82,6 +86,11 @@ final class Catalog {
             if (r.rootOk) {
                 List<Nemesis.Pkg> pkgs = Nemesis.parseList(out[0]);
                 final Map<String, String> descs = descriptors(pkgs);
+                // what each package opens, for the log (one with nothing to open is not offered)
+                for (Nemesis.Pkg p : pkgs) {
+                    String d = descs.get(p.id);
+                    DLog.i("nemesis package " + p.id + (p.locked ? ": NEMESIS core, not offered" : " opens: " + Nemesis.opens(d == null ? null : Ini.parse(d))));
+                }
                 List<Entry> es = Nemesis.entries(out[0], new Nemesis.Descriptors() {
                     public String read(String id) {
                         return descs.get(id);
@@ -90,13 +99,11 @@ final class Catalog {
                 for (Entry e : es) {
                     // the HMG-API mod wrapped as a NEMESIS package ("hmgapi.<id>") is the drawer too
                     if (e.key.equals("nemesis:hmgapi." + SELF_HMGAPI)) continue;
-                    e = withIcon(c, e);
-                    if (add(r, e)) r.nemesis++;
+                    nem.add(withIcon(c, e));
                     if (e.pkg != null) covered.add(e.pkg);
                 }
             } else {
-                int kept = keep(prev, r, Entry.NEMESIS, covered);
-                r.nemesis += kept;
+                int kept = keep(prev, nem, Entry.NEMESIS, covered);
                 r.partial = true;
                 DLog.w("nemesis pkg-list: " + (out == null ? "did not run" : "exit " + out[1] + ": " + firstLine(out[0])) + "; kept " + kept
                         + " from the last list");
@@ -104,14 +111,14 @@ final class Catalog {
         }
 
         // HMG-API
+        List<Entry> hm = new ArrayList<Entry>();
         boolean app = installed(pm, HmgApi.APP_PKG);
         File state = new File(HmgApi.STATE);
         r.hmgapiThere = app || state.isFile();
         if (r.hmgapiThere) {
             String json = state.isFile() ? Store.read(state, 1024 * 1024) : null;
             if (state.isFile() && !HmgApi.readable(json)) {
-                int kept = keep(prev, r, Entry.HMGAPI, covered);
-                r.hmgapi += kept;
+                int kept = keep(prev, hm, Entry.HMGAPI, covered);
                 r.partial = true;
                 DLog.w("HMG-API state.json could not be read whole; kept " + kept + " from the last list");
             }
@@ -122,10 +129,15 @@ final class Catalog {
             }, SELF_HMGAPI, app);
             for (Entry e : es) {
                 if (e.pkg != null && e.pkg.equals(SELF_PKG)) continue;
-                if (add(r, e)) r.hmgapi++;
+                hm.add(e);
                 if (e.pkg != null && e.tab < 0) covered.add(e.pkg);
             }
         }
+
+        // one of each: HMG-API's own NEMESIS packages and same-named twins left out, and what has nothing to open
+        List<String> notes = new ArrayList<String>();
+        for (Entry e : Dedupe.merge(nem, hm, r.moved, notes)) add(r, e);
+        for (String n : notes) DLog.i(n);
 
         // other apps with a launcher icon that are not the factory's (and not NEMESIS's or HMG-API's stand-ins)
         try {
@@ -142,7 +154,7 @@ final class Catalog {
                 CharSequence label = ri.loadLabel(pm);
                 apps.add(new Entry("app:" + comp, Entry.APP, label == null ? pkg : label.toString(), version(pm, pkg), comp, null, true, pkg, null));
             }
-            for (Entry e : apps) if (add(r, e)) r.apps++;
+            for (Entry e : apps) add(r, e);
         } catch (Throwable t) {
             DLog.e("app list", t);
         }
@@ -152,6 +164,13 @@ final class Catalog {
         synchronized (Catalog.class) {
             last = r;
         }
+        // shortcuts saved for a duplicate now left out take the one kept (the drawer and the settings do the
+        // same to the settings they hold; Bg runs one job at a time, so no save comes between)
+        if (!r.moved.isEmpty()) {
+            Prefs p = Store.load();
+            String was = p.shortcuts.toString();
+            if (p.rename(r.moved) && Store.save(p)) DLog.i("shortcuts moved off left-out duplicates: " + was + " -> " + p.shortcuts);
+        }
         DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps (NEMESIS " + (r.nemesisThere ? "there" : "absent")
                 + (r.nemesisThere ? r.rootOk ? ", answered" : ", did not answer" : "") + ", HMG-API " + (r.hmgapiThere ? "there" : "absent") + ") in "
                 + (r.when - t0) + " ms");
@@ -159,25 +178,29 @@ final class Catalog {
         return r;
     }
 
-    /** Copies the previous result's entries from one source; how many were added. */
-    private static int keep(Result prev, Result r, int source, Set<String> covered) {
+    /** Copies the previous result's entries from one source; how many were copied. */
+    private static int keep(Result prev, List<Entry> into, int source, Set<String> covered) {
         int n = 0;
         if (prev == null) return 0;
         for (Entry e : prev.all) {
             if (e.source != source) continue;
-            if (add(r, e)) n++;
+            into.add(e);
+            n++;
             if (e.pkg != null && e.tab < 0) covered.add(e.pkg);
         }
         return n;
     }
 
-    /** Adds an entry unless one with its key, or one opening the same screen, is already there. */
+    /** Adds an entry, and counts it, unless one with its key, or one opening the same screen, is already there. */
     private static boolean add(Result r, Entry e) {
         for (Entry x : r.all) {
             if (x.key.equals(e.key)) return false;
             if (x.tab < 0 && e.tab < 0 && x.component != null && x.component.equals(e.component) && x.launchId == null && e.launchId == null) return false;
         }
         r.all.add(e);
+        if (e.source == Entry.NEMESIS) r.nemesis++;
+        else if (e.source == Entry.HMGAPI) r.hmgapi++;
+        else r.apps++;
         return true;
     }
 

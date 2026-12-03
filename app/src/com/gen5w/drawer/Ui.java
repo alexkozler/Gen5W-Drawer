@@ -32,6 +32,8 @@ final class Ui {
     static int BUTTON, BUTTON_PRESSED, BUTTON_LINE, BUTTON_TEXT;
     /** The drawer's card and its edge. */
     static int PANEL, PANEL_LINE;
+    /** The card lets a little of the screen show through (94%; the dimmed screen behind it keeps the text clear). */
+    static final int PANEL_ALPHA = 240;
     static int OK, WARN, ERROR;
     /** Which colours are set now. */
     static boolean night;
@@ -102,6 +104,11 @@ final class Ui {
     /** Night or day colours for this theme choice (Prefs.theme) and the car's display now. */
     static boolean nightFor(Context c, String theme) {
         return Prefs.night(theme, carNight(c.getResources().getConfiguration()));
+    }
+
+    /** The drawer card's fill: PANEL, a little see-through. */
+    static int panel() {
+        return (PANEL & 0x00FFFFFF) | (PANEL_ALPHA << 24);
     }
 
     static float density(Context c) {

@@ -95,27 +95,50 @@ final class Nemesis {
         return out;
     }
 
-    /** One package. Without its descriptor it is still offered: pkg-launch says when there is nothing to open. */
-    static Entry entry(Pkg p, Ini d) {
-        String icon = p.favicon != null ? p.favicon : faviconOf(p.id, d);
-        if (d == null) return new Entry("nemesis:" + p.id, Entry.NEMESIS, p.name, p.version, null, p.id, false, null, icon);
-        int apps = 0, shells = 0;
-        String comp = null, pkg = null;
+    /** What a descriptor has that pkg-launch opens: {apps, launch scripts, instance services}. */
+    private static int[] count(Ini d) {
+        int[] n = new int[3];
         for (int i = 0; i < MAX_APPS; i++) {
             String s = "app." + i;
             if (!d.sections.containsKey(s)) continue;
             String kind = d.get(s, "kind"), path = d.get(s, "path"), c = d.get(s, "component"), k = d.get(s, "package");
             boolean apk = kind == null || kind.equals("apk");
+            if (apk && (nonEmpty(c) || nonEmpty(k))) n[0]++;
+            else if ("sh".equals(kind) && nonEmpty(path)) n[1]++;
+        }
+        for (String s : d.named("service.")) if ("instance".equals(d.get(s, "kind"))) n[2]++;
+        return n;
+    }
+
+    /** For the log: what the package opens ("app", "2 apps, launch script", "instance service", "nothing"), or "descriptor not read". */
+    static String opens(Ini d) {
+        if (d == null) return "descriptor not read";
+        int[] n = count(d);
+        StringBuilder sb = new StringBuilder();
+        if (n[0] > 0) sb.append(n[0] == 1 ? "app" : n[0] + " apps");
+        if (n[1] > 0) sb.append(sb.length() > 0 ? ", " : "").append(n[1] == 1 ? "launch script" : n[1] + " launch scripts");
+        if (n[2] > 0) sb.append(sb.length() > 0 ? ", " : "").append(n[2] == 1 ? "instance service" : n[2] + " instance services");
+        return sb.length() > 0 ? sb.toString() : "nothing";
+    }
+
+    /** One package. Without its descriptor it is still offered: pkg-launch says when there is nothing to open. */
+    static Entry entry(Pkg p, Ini d) {
+        String icon = p.favicon != null ? p.favicon : faviconOf(p.id, d);
+        if (d == null) return new Entry("nemesis:" + p.id, Entry.NEMESIS, p.name, p.version, null, p.id, false, null, icon);
+        String comp = null, pkg = null;
+        for (int i = 0; i < MAX_APPS; i++) {
+            String s = "app." + i;
+            if (!d.sections.containsKey(s)) continue;
+            String kind = d.get(s, "kind"), c = d.get(s, "component"), k = d.get(s, "package");
+            boolean apk = kind == null || kind.equals("apk");
             if (apk && (nonEmpty(c) || nonEmpty(k))) {
-                apps++;
                 if (comp == null && nonEmpty(c)) comp = c;
                 if (pkg == null) pkg = nonEmpty(k) ? k : c != null && c.indexOf('/') > 0 ? c.substring(0, c.indexOf('/')) : null;
-            } else if ("sh".equals(kind) && nonEmpty(path)) {
-                shells++;
             }
         }
-        boolean instance = false;
-        for (String s : d.named("service.")) if ("instance".equals(d.get(s, "kind"))) instance = true;
+        int[] n = count(d);
+        int apps = n[0], shells = n[1];
+        boolean instance = n[2] > 0;
         boolean openable = apps + shells > 0 || instance;
         boolean direct = apps == 1 && shells == 0 && !instance && comp != null;
         return new Entry("nemesis:" + p.id, Entry.NEMESIS, p.name, p.version, comp, openable ? p.id : null, direct, pkg, icon);

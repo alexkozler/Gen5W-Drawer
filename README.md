@@ -1,8 +1,8 @@
 # Shortcut Drawer
 
 A pull-down drawer for Gen5W head units (Android 4.4), like the one on an Android phone: swipe down from
-the top edge of any screen, Android Auto and CarPlay included, and up to 6 shortcuts slide down. A
-shortcut opens a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package, an
+the top edge of any screen (or up from the bottom edge, if you choose), Android Auto and CarPlay included,
+and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package, an
 [HMG-API](https://github.com/Open-HMG/HMG-API) mod or an app.
 
 It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
@@ -16,21 +16,30 @@ same app.
 ## What it does
 
 - **Pull it down** from the top edge of the screen, in the pull area: the middle third of the edge by
-  default, or the left or right third, or the whole edge. A short flick down opens it too. Tap outside it,
-  or swipe it back up, to close it.
-- **Up to 6 shortcuts**, each an icon with its name below it, as on the home screen. The gear in the
-  drawer's corner opens the settings, where you tick which ones are in the drawer and set their order.
-- **Everything installed is listed**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
-  HMG-API mods that are turned on (each screen a mod offers; a mod with settings only opens HMG-API's Mods
-  tab), and other apps you installed.
-- **A stand-in icon** for a package that brings none: a coloured circle with its first letter in white.
-  The colour comes from the name (an FNV-1a hash of its letters and digits, out of 14 colours), so the
-  same name always gets the same colour: "EQ Engine" is always an orange "E".
-- **Day and night colours**: light by day and dark at night, following the car's display (Android's
-  night mode). Settings > Colours: Auto (the default), Day or Night.
-- **Looks like the car's own screens**: the settings are laid out like the car's (the pages on the left,
-  a list in the middle, a few words on the right), with tick boxes, radio lists and rounded buttons, in
-  colours close to the car's Black and White themes. Its text is in the head unit's default font.
+  default, or the left or right third, or the whole edge. Or choose the bottom edge, and pull it up
+  (Settings > Pull Area). A short flick opens it too. Tap outside it, or push it back, to close it.
+- **It closes by itself** once nobody has touched it for 8 seconds, so it does not sit over the map.
+  Settings > Auto Close: 8 (the default), 12 or 20 seconds, or never.
+- **Up to 6 shortcuts**, each an icon with its name below it (on up to two lines), as on the home screen.
+  The gear in the drawer's corner opens the settings: what can be added on the left, what is in the
+  drawer on the right. The arrows move a shortcut across and set the order, or hold a row and drag it.
+- **Everything installed is listed, once**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
+  the screens of HMG-API mods that are turned on, and other apps you installed. HMG-API also lists itself
+  and its mods as NEMESIS packages: those are left out while HMG-API's app is listed, and when NEMESIS and
+  HMG-API list something by the same name, HMG-API's is kept. A shortcut you had on a copy that is left
+  out moves to the one kept.
+- **Only what can be opened**: a NEMESIS package with no app, launch script or instance service (one that
+  only changes how something else works) is not listed, and neither is an HMG-API mod with settings only
+  (its settings are in the HMG-API app's Mods tab; the HMG-API app itself can be a shortcut).
+- **A stand-in icon** for a package that brings none: a colored circle with its first letter in white.
+  The color comes from the name (an FNV-1a hash of its letters and digits, out of 14 colors), so the
+  same name always gets the same color: "EQ Engine" is always an orange "E".
+- **Day and night colors**: light by day and dark at night, following the car's display (Android's
+  night mode). Settings > Colors: Auto (the default), Day or Night. The drawer lets a little of the
+  screen behind it show through.
+- **Looks like the car's own screens**: the settings fill the screen, with the pages on the left like the
+  car's, tick boxes, radio lists and rounded buttons, in colors close to the car's Black and White themes.
+  Its text is in the head unit's default font.
 - **In Korean, French and Spanish** too, following the head unit's language. The translations were made
   by an AI and have not been checked by native speakers yet.
 
@@ -46,9 +55,10 @@ marked open is taken as over (a surround or parking view never is).
 
 ### The pull area takes the taps on it
 
-The pull area is a thin strip along the top edge (10 dp by default, about 15 pixels): a tap that lands
-on it goes to the drawer, not to the screen underneath. Keep it thin, and put it where the screens you
-use have nothing to tap (Settings > Pull down from). A bar can show where it is.
+The pull area is a strip 16 dp (24 pixels) deep along the top or bottom edge: a tap that lands on it goes
+to the drawer, not to the screen underneath. Put it where the screens you use have nothing to tap
+(Settings > Pull Area: the top or bottom edge, and its left, middle or right third or all of it). A bar
+can show where it is.
 
 ## Which one to install
 
@@ -111,8 +121,9 @@ Updates keep your shortcuts and settings.
 ## Reporting a problem
 
 Open the drawer's settings, look at Status, then **Save logs to USB**: it writes a `DRAWER/` folder to the
-stick with the drawer's log, the keeper's log, what it found installed, its settings and, if it crashed,
-where. Nothing personal is in it.
+stick with the drawer's log, the keeper's log, what it found installed (and what each NEMESIS package
+opens), the car's own apps that have a launcher icon, its settings and, if it crashed, where. Nothing
+personal is in it.
 Attach it to an [issue](https://github.com/alexkozler/Gen5W-Drawer/issues).
 
 ## Building from source

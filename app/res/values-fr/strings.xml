@@ -6,40 +6,55 @@
     <string name="drawer_empty">Aucun raccourci pour l\'instant. Touchez l\'engrenage pour en choisir jusqu\'à 6.</string>
     <string name="drawer_cannot_open">Impossible d\'ouvrir %1$s.</string>
 
-    <!-- settings: the list -->
-    <string name="set_list_hint">Cochez-en jusqu\'à 6. Les flèches fixent leur ordre.</string>
-    <string name="set_full">Le tiroir a 6 raccourcis. Décochez-en un pour en ajouter un autre.</string>
+    <!-- settings: the shortcuts -->
+    <string name="set_available">Disponibles</string>
+    <string name="set_in_drawer">Dans le tiroir</string>
+    <string name="set_count">%1$s sur %2$s</string>
+    <string name="set_drag_hint">Faites glisser, ou utilisez les flèches</string>
+    <string name="set_all_in">Tout est dans le tiroir.</string>
+    <string name="set_drawer_none">Rien pour l\'instant. Ajoutez-en jusqu\'à 6 depuis la gauche.</string>
+    <string name="set_full">Le tiroir est plein. Retirez-en un pour en ajouter un autre.</string>
     <string name="set_none_found">Rien de trouvé pour l\'instant. Touchez Actualiser.</string>
     <string name="set_src_nemesis">Paquet NEMESIS</string>
     <string name="set_src_hmgapi">Mod HMG-API</string>
     <string name="set_src_app">Application</string>
-    <string name="set_not_openable">Aucun écran à ouvrir</string>
-    <string name="set_missing">Introuvable pour l\'instant : décochez-le pour le retirer du tiroir</string>
+    <string name="set_missing">Introuvable pour l\'instant : retirez-le du tiroir</string>
+    <string name="set_add">Ajouter au tiroir</string>
+    <string name="set_remove">Retirer du tiroir</string>
     <string name="set_up">Monter</string>
     <string name="set_down">Descendre</string>
     <string name="set_refresh">Actualiser</string>
     <string name="set_back">Retour</string>
-    <string name="set_count">Dans le tiroir : %1$s sur %2$s</string>
 
     <!-- settings: the pull area -->
-    <string name="set_area">Tirer depuis</string>
+    <string name="set_area">Zone de tirage</string>
+    <string name="set_edge">Bord</string>
+    <string name="set_edge_top">Haut</string>
+    <string name="set_edge_top_more">Tirer vers le bas depuis le bord supérieur</string>
+    <string name="set_edge_bottom">Bas</string>
+    <string name="set_edge_bottom_more">Tirer vers le haut depuis le bord inférieur</string>
+    <string name="set_part">Partie du bord</string>
     <string name="set_area_left">Gauche</string>
     <string name="set_area_center">Milieu</string>
     <string name="set_area_right">Droite</string>
     <string name="set_area_full">Tout le bord</string>
-    <string name="set_area_left_more">Le tiers gauche du bord supérieur</string>
-    <string name="set_area_center_more">Le tiers du milieu du bord supérieur</string>
-    <string name="set_area_right_more">Le tiers droit du bord supérieur</string>
-    <string name="set_area_full_more">Tout le bord supérieur</string>
-    <string name="set_area_info">Glissez vers le bas depuis cette partie du bord supérieur. Un appui à cet endroit va au tiroir : placez-la là où vos écrans n\'ont rien à toucher.</string>
-    <string name="set_area_size">Zone de tirage</string>
-    <string name="set_area_thin">Fine</string>
-    <string name="set_area_normal">Normale</string>
-    <string name="set_area_wide">Large</string>
-    <string name="set_area_px">%1$s dp (%2$s pixels)</string>
-    <string name="set_area_size_info">La hauteur de la bande le long du bord supérieur. Plus elle est fine, moins elle prend d\'appuis à l\'écran en dessous.</string>
+    <string name="set_area_left_more">Le tiers gauche</string>
+    <string name="set_area_center_more">Le tiers du milieu</string>
+    <string name="set_area_right_more">Le tiers droit</string>
+    <string name="set_area_full_more">Le bord entier</string>
+    <string name="set_area_info">Un appui sur la zone de tirage va au tiroir, pas à l\'écran en dessous : placez-la là où vos écrans n\'ont rien à toucher.</string>
     <string name="set_handle">Afficher une barre là où tirer</string>
-    <string name="set_on">Tiroir activé</string>
+
+    <!-- settings: auto close -->
+    <string name="set_close">Fermeture automatique</string>
+    <string name="set_close_after">Se ferme tout seul après</string>
+    <string name="set_close_secs">%1$s secondes</string>
+    <string name="set_close_default">Par défaut</string>
+    <string name="set_close_never">Jamais</string>
+    <string name="set_close_never_more">Jusqu\'à ce que vous touchiez à côté ou le repoussiez</string>
+    <string name="set_close_info">Quand personne n\'a touché le tiroir ouvert pendant ce temps, il se ferme tout seul.</string>
+
+    <!-- settings: colors -->
     <string name="set_theme">Couleurs</string>
     <string name="set_theme_auto">Auto</string>
     <string name="set_theme_day">Jour</string>
@@ -49,16 +64,17 @@
     <string name="set_theme_night_more">Toujours les couleurs sombres</string>
     <string name="set_car_day">L\'affichage de la voiture est en mode jour.</string>
     <string name="set_car_night">L\'affichage de la voiture est en mode nuit.</string>
-    <string name="set_try">Ouvrir le tiroir</string>
 
     <!-- settings: status -->
     <string name="set_status">État</string>
+    <string name="set_on">Tiroir activé</string>
+    <string name="set_try">Ouvrir le tiroir</string>
     <string name="set_status_info">Enregistrer les journaux sur USB crée un dossier DRAWER sur la clé, avec les journaux et la liste de ce qui est installé. Rien de personnel n\'y figure.</string>
     <string name="st_running">Le tiroir est prêt</string>
     <string name="st_off">Le tiroir est désactivé</string>
     <string name="st_no_overlay">Le tiroir n\'a pas pu s\'afficher par-dessus les autres écrans : %1$s</string>
     <string name="st_crashed">Le tiroir a planté %1$s fois et reste désactivé jusqu\'au redémarrage de l\'unité centrale. Enregistrez les journaux sur USB et signalez-le.</string>
-    <string name="st_found">%1$s paquets NEMESIS, %2$s mods HMG-API et %3$s applications trouvés</string>
+    <string name="st_found">Paquets NEMESIS : %1$s · HMG-API : %2$s · Applications : %3$s</string>
     <string name="st_no_nemesis">NEMESIS est introuvable : ses paquets ne sont pas listés.</string>
     <string name="st_no_root">L\'accès root de NEMESIS n\'a pas répondu : des paquets peuvent manquer.</string>
     <string name="st_no_hmgapi">HMG-API est introuvable : aucun mod n\'est listé.</string>

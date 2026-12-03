@@ -28,6 +28,7 @@ public final class PureTest {
         entries();
         nemesis();
         hmgapi();
+        dedupe();
         json();
         camera();
         crashes();
@@ -90,17 +91,32 @@ public final class PureTest {
 
     private static void prefs() {
         Prefs d = Prefs.parse(null);
+        eq("default edge", "top", d.edge);
+        yes("default not bottom", !d.bottom());
         eq("default area", "center", d.area);
-        eq("default size", 10, d.areaDp);
+        eq("default auto close", 8, d.close);
         yes("default on", d.on);
         yes("default no bar", !d.handle);
         Prefs p = Prefs.parse("shortcuts=a, b,a,,c,d,e,f,g\narea=left\narea_dp=99\nhandle=1\non=0\nfuture=x=y\n# note\n");
         eq("shortcuts deduped and capped at 6", "[a, b, c, d, e, f]", p.shortcuts.toString());
         eq("area", "left", p.area);
-        eq("size clamped", 24, p.areaDp);
         yes("bar", p.handle);
         yes("off", !p.on);
-        eq("unknown kept", "shortcuts=a,b,c,d,e,f\narea=left\narea_dp=24\nhandle=1\non=0\ntheme=auto\nfuture=x=y\n", p.format());
+        eq("unknown kept, old area_dp dropped", "shortcuts=a,b,c,d,e,f\nedge=top\narea=left\nhandle=1\non=0\ntheme=auto\nclose=8\nfuture=x=y\n",
+                p.format());
+        // the user's 0.1.0 settings read as they were, with the new ones at their defaults
+        Prefs old = Prefs.parse("shortcuts=nemesis:eqengine,nemesis:manager,hmgapi:app\narea=center\narea_dp=10\nhandle=0\non=1\ntheme=auto\n");
+        eq("0.1.0 settings", "shortcuts=nemesis:eqengine,nemesis:manager,hmgapi:app\nedge=top\narea=center\nhandle=0\non=1\ntheme=auto\nclose=8\n",
+                old.format());
+        eq("bottom edge", "bottom", Prefs.parse("edge=bottom").edge);
+        yes("bottom", Prefs.parse("edge=bottom").bottom());
+        eq("bad edge ignored", "top", Prefs.parse("edge=left").edge);
+        eq("close 20", 20, Prefs.parse("close=20").close);
+        eq("close never", 0, Prefs.parse("close=0").close);
+        eq("close not offered ignored", 8, Prefs.parse("close=5").close);
+        eq("close junk ignored", 8, Prefs.parse("close=soon").close);
+        eq("edge and close kept", "bottom 12", Prefs.parse(Prefs.parse("edge=bottom\nclose=12").format()).edge + " "
+                + Prefs.parse(Prefs.parse("edge=bottom\nclose=12").format()).close);
         yes("full", !p.add("z"));
         p.remove("c");
         yes("room again", p.add("z"));
@@ -112,9 +128,31 @@ public final class PureTest {
         yes("last cannot move down", !p.move("f", 1));
         yes("unknown cannot move", !p.move("q", 1));
         eq("bad area ignored", "center", Prefs.parse("area=top").area);
-        eq("bad size ignored", 10, Prefs.parse("area_dp=wide").areaDp);
-        eq("small size clamped", 6, Prefs.parse("area_dp=1").areaDp);
         eq("round trip", p.format(), Prefs.parse(p.format()).format());
+        // a drop between rows: the place counts the dragged one where it is
+        Prefs q = Prefs.parse("shortcuts=a,b,c,d");
+        yes("drop a after c", q.place("a", 3));
+        eq("a after c", "[b, c, a, d]", q.shortcuts.toString());
+        yes("drop d first", q.place("d", 0));
+        eq("d first", "[d, b, c, a]", q.shortcuts.toString());
+        yes("drop on its own place: nothing", !q.place("b", 1) && !q.place("b", 2));
+        yes("drop a new one in the middle", q.place("n", 2));
+        eq("n in the middle", "[d, b, n, c, a]", q.shortcuts.toString());
+        yes("drop past the end: at the end", q.place("d", 99));
+        eq("d last", "[b, n, c, a, d]", q.shortcuts.toString());
+        yes("add one more", q.add("e"));
+        yes("full: a new one cannot be dropped", !q.place("f", 0));
+        yes("full: one already in still moves", q.place("e", 0));
+        yes("no comma by drop", !Prefs.parse("").place("a,b", 0));
+        // shortcuts saved for a duplicate that is left out now take the one kept
+        Prefs r = Prefs.parse("shortcuts=nemesis:eqengine,nemesis:hmgapi,hmgapi:app,nemesis:hmgapi.carplay");
+        java.util.Map<String, String> moved = new java.util.LinkedHashMap<String, String>();
+        moved.put("nemesis:hmgapi", "hmgapi:app");
+        moved.put("nemesis:hmgapi.carplay", "hmgapi:carplay");
+        yes("renamed", r.rename(moved));
+        eq("renamed in place, the twin dropped", "[nemesis:eqengine, hmgapi:app, hmgapi:carplay]", r.shortcuts.toString());
+        yes("nothing to rename", !r.rename(moved));
+        yes("no map", !r.rename(null));
         // colours: Auto (the default) follows the car's display, Day and Night do not
         eq("default theme", "auto", d.theme);
         eq("theme read", "night", Prefs.parse("theme=night").theme);
@@ -210,6 +248,73 @@ public final class PureTest {
                 return "[nemesis]\nid=i\n[service.0]\nname=s\nkind=instance\n";
             }
         }, null, false).get(0).launchId));
+        // what each package opens, for the log
+        eq("opens: no descriptor", "descriptor not read", Nemesis.opens(null));
+        eq("opens: one app", "app", Nemesis.opens(Ini.parse(ds.get("eqengine"))));
+        eq("opens: a launch script", "launch script", Nemesis.opens(Ini.parse(ds.get("tool"))));
+        eq("opens: two apps", "2 apps", Nemesis.opens(Ini.parse(ds.get("two"))));
+        eq("opens: a background service only", "nothing", Nemesis.opens(Ini.parse(ds.get("svc"))));
+        eq("opens: all kinds", "app, launch script, instance service",
+                Nemesis.opens(Ini.parse("[app.0]\ncomponent=a/a.B\n[app.1]\nkind=sh\npath=x.sh\n[service.0]\nkind=instance\n")));
+    }
+
+    private static Entry nem(String id, String name, boolean opens) {
+        return new Entry("nemesis:" + id, Entry.NEMESIS, name, "1", null, opens ? id : null, false, null, null);
+    }
+
+    private static Entry mod(String id, String name, boolean settingsOnly) {
+        return settingsOnly ? new Entry("hmgapi:" + id, Entry.HMGAPI, name, "1", HmgApi.APP, null, true, 0, HmgApi.APP_PKG, null)
+                : new Entry("hmgapi:" + id, Entry.HMGAPI, name, "1", "p." + id + "/p." + id + ".Main", null, true, -1, "p." + id, null);
+    }
+
+    private static String keys(List<Entry> l) {
+        StringBuilder sb = new StringBuilder();
+        for (Entry e : l) sb.append(e.key).append(' ');
+        return sb.toString().trim();
+    }
+
+    /** One of each: the duplicates seen in the car (HMG-API listed by NEMESIS too) and what has nothing to open. */
+    private static void dedupe() {
+        List<Entry> n = new ArrayList<Entry>();
+        n.add(new Entry(Nemesis.MANAGER_KEY, Entry.NEMESIS, "NEMESIS Manager", "", Nemesis.MANAGER, null, true, "com.nemesis.manager", null));
+        n.add(nem("eqengine", "EQ Engine", true));
+        n.add(nem("hmgapi", "HMG-API", true));
+        n.add(nem("hmgapi.wireless-carplay-aa", "Wireless CarPlay + Android Auto", true));
+        n.add(nem("hmgapi.egmp-aa-ev", "E-GMP AA EV", true));
+        n.add(nem("hmgapi.nemesis-shortcut", "NEMESIS Shortcut", true));
+        n.add(nem("svc", "Only Service", false));
+        n.add(nem("local.hkmc.factory82", "Factory 82", true));
+        n.add(nem("car-check", "car  CHECK ", true));
+        List<Entry> h = new ArrayList<Entry>();
+        h.add(new Entry(HmgApi.APP_KEY, Entry.HMGAPI, "HMG-API", "", HmgApi.APP, null, true, -1, HmgApi.APP_PKG, null));
+        h.add(mod("egmp-aa-ev", "E-GMP AA EV", true));
+        h.add(mod("wireless-carplay-aa", "Wireless CarPlay + Android Auto", true));
+        h.add(mod("nemesis-shortcut", "NEMESIS Shortcut", false));
+        h.add(mod("car-check", "Car Check", false));
+        java.util.Map<String, String> moved = new java.util.LinkedHashMap<String, String>();
+        List<String> notes = new ArrayList<String>();
+        List<Entry> l = Dedupe.merge(n, h, moved, notes);
+        eq("kept", "nemesis:manager nemesis:eqengine nemesis:local.hkmc.factory82 hmgapi:app hmgapi:nemesis-shortcut hmgapi:car-check", keys(l));
+        eq("HMG-API's NEMESIS package: its app", HmgApi.APP_KEY, moved.get("nemesis:hmgapi"));
+        eq("a mod's NEMESIS package with a screen listed: that screen", "hmgapi:nemesis-shortcut", moved.get("nemesis:hmgapi.nemesis-shortcut"));
+        eq("a mod's NEMESIS package with settings only: the app", HmgApi.APP_KEY, moved.get("nemesis:hmgapi.wireless-carplay-aa"));
+        eq("settings only: the app", HmgApi.APP_KEY, moved.get("hmgapi:egmp-aa-ev"));
+        eq("same name, any case and spaces: HMG-API's", "hmgapi:car-check", moved.get("nemesis:car-check"));
+        yes("nothing to open: not moved", !moved.containsKey("nemesis:svc"));
+        eq("moved", 7, moved.size());
+        eq("a note for each left out", 8, notes.size());
+        // without HMG-API's app its NEMESIS packages are the way in, and settings-only mods have nowhere to go
+        h.remove(0);
+        moved.clear();
+        l = Dedupe.merge(n, h, moved, new ArrayList<String>());
+        eq("no app: NEMESIS's kept",
+                "nemesis:manager nemesis:eqengine nemesis:hmgapi nemesis:hmgapi.wireless-carplay-aa nemesis:hmgapi.egmp-aa-ev "
+                        + "nemesis:local.hkmc.factory82 hmgapi:nemesis-shortcut hmgapi:car-check",
+                keys(l));
+        yes("no app: only the twins moved", moved.size() == 2 && "hmgapi:car-check".equals(moved.get("nemesis:car-check"))
+                && "hmgapi:nemesis-shortcut".equals(moved.get("nemesis:hmgapi.nemesis-shortcut")));
+        eq("nothing listed", 0, Dedupe.merge(new ArrayList<Entry>(), new ArrayList<Entry>(), moved, notes).size());
+        eq("names compared", "wireless carplay + android auto", Dedupe.name("  Wireless  CarPlay + Android Auto "));
     }
 
     private static void hmgapi() {

@@ -6,40 +6,55 @@
     <string name="drawer_empty">Aún no hay accesos directos. Toca el engranaje para elegir hasta 6.</string>
     <string name="drawer_cannot_open">No se pudo abrir %1$s.</string>
 
-    <!-- settings: the list -->
-    <string name="set_list_hint">Marca hasta 6. Las flechas fijan su orden.</string>
-    <string name="set_full">El cajón tiene 6 accesos directos. Desmarca uno para añadir otro.</string>
+    <!-- settings: the shortcuts -->
+    <string name="set_available">Disponibles</string>
+    <string name="set_in_drawer">En el cajón</string>
+    <string name="set_count">%1$s de %2$s</string>
+    <string name="set_drag_hint">Arrastra o usa las flechas</string>
+    <string name="set_all_in">Todo está en el cajón.</string>
+    <string name="set_drawer_none">Aún no hay nada. Añade hasta 6 desde la izquierda.</string>
+    <string name="set_full">El cajón está lleno. Quita uno para añadir otro.</string>
     <string name="set_none_found">Aún no se ha encontrado nada. Toca Actualizar.</string>
     <string name="set_src_nemesis">Paquete NEMESIS</string>
     <string name="set_src_hmgapi">Mod de HMG-API</string>
     <string name="set_src_app">Aplicación</string>
-    <string name="set_not_openable">No tiene pantalla que abrir</string>
-    <string name="set_missing">No se encuentra ahora: desmárcalo para quitarlo del cajón</string>
+    <string name="set_missing">No se encuentra ahora: quítalo del cajón</string>
+    <string name="set_add">Añadir al cajón</string>
+    <string name="set_remove">Quitar del cajón</string>
     <string name="set_up">Subir</string>
     <string name="set_down">Bajar</string>
     <string name="set_refresh">Actualizar</string>
     <string name="set_back">Atrás</string>
-    <string name="set_count">En el cajón: %1$s de %2$s</string>
 
     <!-- settings: the pull area -->
-    <string name="set_area">Deslizar desde</string>
+    <string name="set_area">Zona para deslizar</string>
+    <string name="set_edge">Borde</string>
+    <string name="set_edge_top">Arriba</string>
+    <string name="set_edge_top_more">Desliza hacia abajo desde el borde superior</string>
+    <string name="set_edge_bottom">Abajo</string>
+    <string name="set_edge_bottom_more">Desliza hacia arriba desde el borde inferior</string>
+    <string name="set_part">Parte del borde</string>
     <string name="set_area_left">Izquierda</string>
     <string name="set_area_center">Centro</string>
     <string name="set_area_right">Derecha</string>
     <string name="set_area_full">Todo el borde</string>
-    <string name="set_area_left_more">El tercio izquierdo del borde superior</string>
-    <string name="set_area_center_more">El tercio central del borde superior</string>
-    <string name="set_area_right_more">El tercio derecho del borde superior</string>
-    <string name="set_area_full_more">Todo el borde superior</string>
-    <string name="set_area_info">Desliza hacia abajo desde esta parte del borde superior. Un toque ahí va al cajón, así que ponla donde tus pantallas no tengan nada que tocar.</string>
-    <string name="set_area_size">Zona para deslizar</string>
-    <string name="set_area_thin">Fina</string>
-    <string name="set_area_normal">Normal</string>
-    <string name="set_area_wide">Ancha</string>
-    <string name="set_area_px">%1$s dp (%2$s píxeles)</string>
-    <string name="set_area_size_info">La altura de la franja a lo largo del borde superior. Cuanto más fina, menos toques le quita a la pantalla de debajo.</string>
+    <string name="set_area_left_more">El tercio izquierdo</string>
+    <string name="set_area_center_more">El tercio central</string>
+    <string name="set_area_right_more">El tercio derecho</string>
+    <string name="set_area_full_more">El borde entero</string>
+    <string name="set_area_info">Un toque en la zona para deslizar va al cajón, no a la pantalla de debajo, así que ponla donde tus pantallas no tengan nada que tocar.</string>
     <string name="set_handle">Mostrar una barra donde deslizar</string>
-    <string name="set_on">Cajón activado</string>
+
+    <!-- settings: auto close -->
+    <string name="set_close">Cierre automático</string>
+    <string name="set_close_after">Se cierra solo después de</string>
+    <string name="set_close_secs">%1$s segundos</string>
+    <string name="set_close_default">Predeterminado</string>
+    <string name="set_close_never">Nunca</string>
+    <string name="set_close_never_more">Hasta que toques fuera o lo apartes</string>
+    <string name="set_close_info">Si nadie toca el cajón abierto durante este tiempo, se cierra solo.</string>
+
+    <!-- settings: colors -->
     <string name="set_theme">Colores</string>
     <string name="set_theme_auto">Auto</string>
     <string name="set_theme_day">Día</string>
@@ -49,16 +64,17 @@
     <string name="set_theme_night_more">Siempre los colores oscuros</string>
     <string name="set_car_day">La pantalla del coche está ahora en modo de día.</string>
     <string name="set_car_night">La pantalla del coche está ahora en modo de noche.</string>
-    <string name="set_try">Abrir el cajón</string>
 
     <!-- settings: status -->
     <string name="set_status">Estado</string>
+    <string name="set_on">Cajón activado</string>
+    <string name="set_try">Abrir el cajón</string>
     <string name="set_status_info">Guardar registros en USB crea una carpeta DRAWER en la memoria con los registros y la lista de lo que está instalado. No contiene nada personal.</string>
     <string name="st_running">El cajón está listo</string>
     <string name="st_off">El cajón está desactivado</string>
     <string name="st_no_overlay">El cajón no se pudo mostrar sobre otras pantallas: %1$s</string>
     <string name="st_crashed">El cajón falló %1$s veces y seguirá desactivado hasta que se reinicie la unidad principal. Guarda los registros en USB e infórmalo.</string>
-    <string name="st_found">Se encontraron %1$s paquetes NEMESIS, %2$s mods de HMG-API y %3$s aplicaciones</string>
+    <string name="st_found">Paquetes NEMESIS: %1$s · HMG-API: %2$s · Aplicaciones: %3$s</string>
     <string name="st_no_nemesis">No se encontró NEMESIS: sus paquetes no aparecen.</string>
     <string name="st_no_root">El acceso root de NEMESIS no respondió: pueden faltar paquetes.</string>
     <string name="st_no_hmgapi">No se encontró HMG-API: no aparece ningún mod.</string>

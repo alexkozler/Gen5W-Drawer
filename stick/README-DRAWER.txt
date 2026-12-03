@@ -1,26 +1,36 @@
-Shortcut Drawer 0.1.0 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
+Shortcut Drawer 0.2.0 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
 ==================================================================================
 
-A drawer you pull down from the top edge of the screen, like the one on an
-Android phone, with up to 6 shortcuts: NEMESIS packages, HMG-API mods and apps.
+A drawer you pull down from the top edge of the screen (or up from the
+bottom edge), like the one on an Android phone, with up to 6 shortcuts:
+NEMESIS packages, HMG-API mods and apps.
 It works over every screen, Android Auto and CarPlay included. The drawer
 and its pull area are taken away whenever the rear camera may be showing.
 Do everything below parked, never while reversing.
 
 Use
 - Swipe down from the top edge of the screen, in the pull area (by default
-  the middle third of the edge). A short flick down opens it too.
-- Tap a shortcut to open it. Tap outside the drawer, or swipe it back up, to
-  close it.
-- The gear in the drawer's top right corner opens its settings: tick up to 6
-  shortcuts, set their order with the arrows, and choose where along the top
-  edge the pull area is (left, middle, right or the whole edge) and how tall
-  it is. A tap that lands on the pull area itself goes to the drawer, not to
-  the screen underneath, so it is kept thin.
-- Colours (in the settings): Auto follows the car's day and night display,
-  light by day and dark at night. Day or Night keeps it as it says.
-- A package that brings no picture of its own gets a coloured circle with
-  its first letter. The colour comes from its name, so it is always the same.
+  the middle third of the edge). A short flick opens it too.
+- Tap a shortcut to open it. Tap outside the drawer, or push it back, to
+  close it. Nobody touching it for 8 seconds closes it too.
+- The gear in the drawer's top right corner opens its settings:
+  - Shortcuts: what can be added on the left, what is in the drawer (up to
+    6) on the right. The arrows move one across or up and down; or hold a
+    row and drag it. Tap Refresh, above the left list, after installing
+    something new.
+  - Pull Area: the top edge (pull down) or the bottom edge (pull up), and
+    which part of it: the left, middle or right third, or all of it. A tap
+    that lands on the pull area goes to the drawer, not to the screen
+    underneath, so put it where your screens have nothing to tap.
+  - Auto Close: 8 seconds (the default), 12, 20, or never.
+  - Colors: Auto follows the car's day and night display, light by day and
+    dark at night. Day or Night keeps it as it says.
+- Each thing is listed once. HMG-API also shows up as NEMESIS packages:
+  those copies are left out, and a shortcut you had on one moves to
+  HMG-API's own. Mods and packages with nothing to open (settings only, or
+  ones that only change how something else works) are not listed.
+- A package that brings no picture of its own gets a colored circle with
+  its first letter. The color comes from its name, so it is always the same.
 - Save logs to USB (in the settings) writes a DRAWER/ folder to the stick
   that is plugged in. The logs list what is installed; nothing personal.
 
@@ -64,8 +74,10 @@ If the drawer does not appear
   report it. "crashed ... times": after 3 crashes within 10 minutes the
   drawer stays off until the head unit restarts; save the logs and report
   it.
-- Tap Refresh if a package you just installed is not listed.
-- A shortcut marked "Not found now" is no longer installed: untick it.
+- Tap Refresh (Shortcuts page, above the left list) if a package you just
+  installed is not listed.
+- A shortcut marked "Not found now" is no longer installed: take it out
+  with its left arrow.
 - Save logs to USB and share the DRAWER/ folder with the issue report.
 
 If the drawer gets in the way (turning it off without the screen)

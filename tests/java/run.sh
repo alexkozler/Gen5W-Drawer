@@ -8,7 +8,7 @@ OUT=$HERE/out
 rm -rf "$OUT"
 mkdir -p "$OUT"
 javac --release 8 -encoding UTF-8 -Xlint:-options -d "$OUT" \
-    "$SRC/Letter.java" "$SRC/Ini.java" "$SRC/Prefs.java" "$SRC/Entry.java" "$SRC/Nemesis.java" "$SRC/HmgApi.java" "$SRC/Json.java" "$SRC/CameraRule.java" "$SRC/CrashGuard.java" \
+    "$SRC/Letter.java" "$SRC/Ini.java" "$SRC/Prefs.java" "$SRC/Entry.java" "$SRC/Nemesis.java" "$SRC/HmgApi.java" "$SRC/Dedupe.java" "$SRC/Json.java" "$SRC/CameraRule.java" "$SRC/CrashGuard.java" \
     "$HERE/com/gen5w/drawer/PureTest.java"
 java -cp "$OUT" com.gen5w.drawer.PureTest
 rm -rf "$OUT"
