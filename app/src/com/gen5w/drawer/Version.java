@@ -2,7 +2,7 @@ package com.gen5w.drawer;
 
 /** The drawer's version. build.sh stops when this, the manifest, NEMESIS.data and mod.json disagree. */
 final class Version {
-    static final String NAME = "0.3.1";
+    static final String NAME = "0.3.2";
 
     private Version() {}
 }

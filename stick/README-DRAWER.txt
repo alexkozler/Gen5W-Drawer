@@ -1,4 +1,4 @@
-Shortcut Drawer 0.3.1 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
+Shortcut Drawer 0.3.2 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
 ==================================================================================
 
 A drawer you pull down from the top edge of the screen (or up from the

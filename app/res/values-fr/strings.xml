@@ -26,6 +26,8 @@
     <string name="set_down">Descendre</string>
     <string name="set_refresh">Actualiser</string>
     <string name="set_back">Retour</string>
+    <string name="set_language">Langue</string>
+    <string name="set_language_auto">Automatique (%1$s)</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Zone de tirage</string>

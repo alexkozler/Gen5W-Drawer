@@ -32,6 +32,10 @@
     <string name="set_down">Move down</string>
     <string name="set_refresh">Refresh</string>
     <string name="set_back">Back</string>
+    <string name="set_language">Language</string>
+    <string name="set_language_auto">Automatic (%1$s)</string>
+    <!-- the language list's title, in every language: whoever opens it can read it -->
+    <string name="set_language_title" translatable="false">Language · 언어 · Langue · Idioma</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Pull Area</string>

@@ -60,6 +60,8 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     private Prefs prefs = new Prefs();
     /** Whether the windows are in the night colours (Ui.palette). */
     private boolean painted;
+    /** The language the windows' words are in (L.code()), and the language choice last read from the settings (null before). */
+    private String worded, langRead;
     private Catalog.Result catalog;
     private final List<Entry> shown = new ArrayList<Entry>();
     /** Where the pull area was put last (for the log). */
@@ -248,6 +250,20 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     /** The settings or the list changed: fill the card, put the pull area where the settings say. */
     private void apply() {
         if (!running) return;
+        // the language chosen in the settings when the saved choice changed (the settings screen has put it in L
+        // already, and an older read here must not undo it), else the same one again (the head unit's may have changed);
+        // catalog is set with the settings' first read
+        if (catalog != null && !prefs.lang.equals(langRead)) {
+            langRead = prefs.lang;
+            L.use(this, prefs.lang);
+        } else {
+            L.again(this);
+        }
+        if (!L.code().equals(worded)) {
+            worded = L.code();
+            shade.texts();
+            strip.texts();
+        }
         boolean night = Ui.nightFor(this, prefs.theme);
         Ui.palette(night);
         if (night != painted) {

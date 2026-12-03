@@ -10,6 +10,26 @@ and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com
 It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
 same app.
 
+> [!NOTE]
+> **English** · The drawer and its settings are in English, Korean, French and Spanish. The first time the
+> settings open, they ask which language to use, with the head unit's already marked; to change it later, tap
+> the language button at the top right of the settings. This page is in English. The translations were made
+> by an AI and have not been checked by native speakers: if something reads badly, [let us know](https://github.com/alexkozler/Gen5W-Drawer/issues).
+>
+> **한국어** · 서랍과 설정을 한국어로 사용할 수 있습니다. 설정을 처음 열면 사용할 언어를 묻고, 헤드유닛의 언어가 미리
+> 선택되어 있습니다. 나중에 바꾸려면 설정 화면 오른쪽 위의 언어 버튼을 누르세요. 이 페이지는 영어로 되어 있습니다. 번역은
+> AI가 했고 원어민이 확인하지 않았으니, 어색한 곳이 있으면 [알려 주세요](https://github.com/alexkozler/Gen5W-Drawer/issues).
+>
+> **Français** · Le tiroir et ses réglages sont disponibles en français. À la première ouverture des réglages,
+> ils demandent quelle langue utiliser, celle de l'unité centrale étant déjà cochée ; pour la changer ensuite,
+> touchez le bouton de langue en haut à droite des réglages. Cette page est en anglais. La traduction a été faite
+> par une IA et n'a pas été vérifiée par un francophone : si un texte est maladroit, [dites-le-nous](https://github.com/alexkozler/Gen5W-Drawer/issues).
+>
+> **Español** · El cajón y sus ajustes están disponibles en español. La primera vez que se abren los ajustes,
+> preguntan qué idioma usar, con el de la unidad principal ya marcado; para cambiarlo después, toque el botón de
+> idioma arriba a la derecha de los ajustes. Esta página está en inglés. La traducción la hizo una IA y no la ha
+> revisado un hablante nativo: si algún texto suena mal, [avísenos](https://github.com/alexkozler/Gen5W-Drawer/issues).
+
 > [!WARNING]
 > **Mostly written by AI. Use at your own risk.** The code and this README were mostly written by an AI
 > assistant, directed by a person. It has been tested on a PC; check the release notes for what has been
@@ -55,8 +75,11 @@ same app.
 - **Looks like the car's own screens**: the settings fill the screen, with the pages on the left like the
   car's, tick boxes, radio lists and rounded buttons, in colors close to the car's Black and White themes.
   Its text is in the head unit's default font.
-- **In Korean, French and Spanish** too, following the head unit's language. The translations were made
-  by an AI and have not been checked by native speakers yet.
+- **In English, Korean, French and Spanish.** The first time the settings open, they ask which language
+  to use, with the head unit's marked (English when the head unit's is none of the four). The button at
+  the top right of the settings, with the language's name on it, changes it later: Automatic follows the
+  head unit's language. The translations were made by an AI and have not been checked by native speakers
+  yet.
 
 ![The settings' Shortcuts page: what can be added on the left, what is in the drawer on the right, with arrows to move each one](docs/screenshots/settings-shortcuts.png)
 

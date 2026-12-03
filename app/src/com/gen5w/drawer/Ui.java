@@ -2,7 +2,13 @@ package com.gen5w.drawer;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -197,5 +203,43 @@ final class Ui {
         b.setClickable(true);
         b.setOnClickListener(l);
         return b;
+    }
+
+    /** A small arrow pointing down, drawn (the car's font may not have the character): the settings' language button. */
+    static final class DownArrow extends Drawable {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path h = new Path();
+
+        DownArrow(int color) {
+            p.setColor(color);
+            p.setStyle(Paint.Style.FILL);
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            Rect b = getBounds();
+            float w = b.width(), cx = b.exactCenterX(), cy = b.exactCenterY();
+            h.reset();
+            h.moveTo(cx - w * 0.5f, cy - w * 0.3f);
+            h.lineTo(cx + w * 0.5f, cy - w * 0.3f);
+            h.lineTo(cx, cy + w * 0.3f);
+            h.close();
+            c.drawPath(h, p);
+        }
+
+        @Override
+        public void setAlpha(int a) {
+            p.setAlpha(a);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter f) {
+            p.setColorFilter(f);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

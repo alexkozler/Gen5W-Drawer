@@ -40,7 +40,12 @@ final class PullStrip extends View {
         super(c);
         this.puller = puller;
         slop = Ui.dp(c, 6);
-        setContentDescription(c.getString(R.string.drawer_title));
+        texts();
+    }
+
+    /** Its name for a screen reader, in the language shown now (L). */
+    void texts() {
+        setContentDescription(L.s(R.string.drawer_title));
     }
 
     void setHandle(boolean on) {

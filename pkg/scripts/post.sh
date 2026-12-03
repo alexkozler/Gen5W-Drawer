@@ -34,7 +34,7 @@ fi
 # a pid file from before the update names a process that is gone
 rm -f $SET/service.pid
 read up rest < $R/proc/uptime
-echo "${up%%.*} installed Shortcut Drawer 0.3.1 (settings folder owner ${OWNER:-unknown})" >> $D/state/events.log
+echo "${up%%.*} installed Shortcut Drawer 0.3.2 (settings folder owner ${OWNER:-unknown})" >> $D/state/events.log
 chmod 644 $D/state/events.log
 sync
 exit 0

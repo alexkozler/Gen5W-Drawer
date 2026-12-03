@@ -47,6 +47,8 @@ set_handle	a5ac5ec1b4	ae8f2e9a6e	05c8064f54	eefa05e5a9
 set_in_drawer	80b4c8f9cc	f2a6b5ffce	b2f4954100	d724f67466
 set_key_custom	ccf21adf51	e2fb9f6449	52ecf84175	2d393cafbf
 set_key_wheel_custom	2f57c9933b	afbcdb10ff	315530189c	f28fae3580
+set_language	89b86ab0e6	1a723e1dbb	6619264a4b	0094338860
+set_language_auto	d30eebbbe6	6c7b28362d	98839f9184	ec70fa3ce8
 set_logs	f096515177	8c442cb487	3655405ee3	de2f2969eb
 set_missing	6078b8d07e	e33ec1f650	05617d1e3e	83ad0417da
 set_none_found	25acd11192	4ab5456652	1eb9d3865e	b83c02cb51

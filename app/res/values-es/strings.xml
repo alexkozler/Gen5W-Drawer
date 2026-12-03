@@ -26,6 +26,8 @@
     <string name="set_down">Bajar</string>
     <string name="set_refresh">Actualizar</string>
     <string name="set_back">Atrás</string>
+    <string name="set_language">Idioma</string>
+    <string name="set_language_auto">Automático (%1$s)</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">Zona para deslizar</string>

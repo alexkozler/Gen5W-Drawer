@@ -26,6 +26,8 @@
     <string name="set_down">아래로 이동</string>
     <string name="set_refresh">새로고침</string>
     <string name="set_back">뒤로</string>
+    <string name="set_language">언어</string>
+    <string name="set_language_auto">자동 (%1$s)</string>
 
     <!-- settings: the pull area -->
     <string name="set_area">당기는 영역</string>

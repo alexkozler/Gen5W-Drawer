@@ -1,7 +1,7 @@
 {
   "id": "gen5w-drawer",
   "name": "Shortcut Drawer",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "hmgapi": ">=1.1.0",
   "authors": ["alexkozler"],
   "description": "A drawer you pull down from the top edge of any screen (or up from the bottom), Android Auto and CarPlay too, with up to 6 shortcuts to HMG-API mods, NEMESIS packages, apps and car screens.",

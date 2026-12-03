@@ -142,6 +142,13 @@ final class Shade extends FrameLayout {
         else card.setPadding(Ui.dp(c, 16), Ui.dp(c, 4), Ui.dp(c, 16), Ui.dp(c, 10));
     }
 
+    /** The card's words in the language shown now (L). */
+    void texts() {
+        title.setText(L.s(R.string.drawer_title));
+        gear.setContentDescription(L.s(R.string.drawer_settings));
+        empty.setText(L.s(R.string.drawer_empty));
+    }
+
     /** The card in the colors set now (Ui.palette); the tiles take them when fill() makes them again. */
     void paint() {
         Context c = getContext();

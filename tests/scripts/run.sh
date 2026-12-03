@@ -97,7 +97,7 @@ ok "post: old pid file removed" '[ ! -f $R/data/gen5w-drawer/settings/service.pi
 OWN=$(stat -c %U $R/data/data/com.gen5w.drawer)
 ok "post: folder given to the app's owner" "grep -qxF \"chown $OWN:$OWN $R/data/gen5w-drawer/settings\" $R/chown.log"
 ok "post: state folder 0755" '[ "$(stat -c %a $R/data/gen5w-drawer/state)" = 755 ]'
-ok "post: install noted" '[ "$(cat $R/data/gen5w-drawer/state/events.log)" = "1234 installed Shortcut Drawer 0.3.1 (settings folder owner $OWN)" ]'
+ok "post: install noted" '[ "$(cat $R/data/gen5w-drawer/state/events.log)" = "1234 installed Shortcut Drawer 0.3.2 (settings folder owner $OWN)" ]'
 unit
 rm -rf $R/data/data/com.gen5w.drawer
 run $ROOT/pkg/scripts/post.sh

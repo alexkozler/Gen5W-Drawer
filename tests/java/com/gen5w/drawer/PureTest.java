@@ -104,12 +104,24 @@ public final class PureTest {
         eq("area", "left", p.area);
         yes("bar", p.handle);
         yes("off", !p.on);
-        eq("unknown kept, old area_dp dropped", "shortcuts=a,b,c,d,e,f\nedge=top\narea=left\nhandle=1\non=0\ntheme=auto\nclose=8\nfuture=x=y\n",
-                p.format());
+        eq("unknown kept, old area_dp dropped",
+                "shortcuts=a,b,c,d,e,f\nedge=top\narea=left\nhandle=1\non=0\ntheme=auto\nclose=8\nlang=\nlang_asked=0\nfuture=x=y\n", p.format());
         // the user's 0.1.0 settings read as they were, with the new ones at their defaults
         Prefs old = Prefs.parse("shortcuts=nemesis:eqengine,nemesis:manager,hmgapi:app\narea=center\narea_dp=10\nhandle=0\non=1\ntheme=auto\n");
-        eq("0.1.0 settings", "shortcuts=nemesis:eqengine,nemesis:manager,hmgapi:app\nedge=top\narea=center\nhandle=0\non=1\ntheme=auto\nclose=8\n",
+        eq("0.1.0 settings",
+                "shortcuts=nemesis:eqengine,nemesis:manager,hmgapi:app\nedge=top\narea=center\nhandle=0\non=1\ntheme=auto\nclose=8\nlang=\nlang_asked=0\n",
                 old.format());
+        // 0.3.2: the language chosen in the settings, and whether they asked for one the first time they opened
+        eq("default language: the head unit's", "", d.lang);
+        yes("default not asked yet", !d.langAsked);
+        Prefs ko = Prefs.parse(Prefs.parse("lang=ko\nlang_asked=1").format());
+        eq("language kept", "ko", ko.lang);
+        yes("asked kept", ko.langAsked);
+        eq("language not ours: the head unit's", "", Prefs.parse("lang=de\nlang_asked=1").lang);
+        eq("language in capitals not ours", "", Prefs.parse("lang=KO").lang);
+        yes("asked without a choice", Prefs.parse("lang=\nlang_asked=1").langAsked);
+        yes("the four languages", Prefs.knownLang("en") && Prefs.knownLang("ko") && Prefs.knownLang("fr") && Prefs.knownLang("es"));
+        yes("none other", !Prefs.knownLang("") && !Prefs.knownLang(null) && !Prefs.knownLang("de"));
         eq("bottom edge", "bottom", Prefs.parse("edge=bottom").edge);
         yes("bottom", Prefs.parse("edge=bottom").bottom());
         eq("bad edge ignored", "top", Prefs.parse("edge=left").edge);

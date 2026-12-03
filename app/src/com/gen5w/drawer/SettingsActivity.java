@@ -64,6 +64,12 @@ public final class SettingsActivity extends Activity {
     private boolean ready;
     /** The colors the screen is in (true: night), or null before it is made. */
     private Boolean painted;
+    /** The language the screen's words are in (L.code()). */
+    private String worded;
+    /** The whole screen, and the language list over it while it is open (picking; pickingFirst: asked at the first open). */
+    private FrameLayout screen;
+    private View picker;
+    private boolean picking, pickingFirst;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -85,9 +91,13 @@ public final class SettingsActivity extends Activity {
                         found = r;
                         prefs.rename(r.moved);
                         ready = true;
+                        L.use(SettingsActivity.this, prefs.lang);
                         paint();
+                        if (!L.code().equals(worded)) frame();
                         build();
                         refresh();
+                        // the first time the settings open after an install: which language
+                        if (!prefs.langAsked) showPicker(true);
                     }
                 });
             }
@@ -104,6 +114,9 @@ public final class SettingsActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        // (until the settings are read, the choice L has is the one to keep)
+        if (ready) L.use(this, prefs.lang);
+        else L.again(this);
         painted = null;
         paint();
         if (ready) build();
@@ -119,12 +132,13 @@ public final class SettingsActivity extends Activity {
     }
 
     private void frame() {
+        worded = L.code();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Ui.BG);
         int hair = Ui.hairline(this);
 
-        // along the top: back on the left, the title in the middle
+        // along the top: back on the left, the title in the middle, the language on the right
         FrameLayout top = new FrameLayout(this);
         Glyph back = new Glyph(this, Glyph.BACK, new View.OnClickListener() {
             public void onClick(View v) {
@@ -137,9 +151,26 @@ public final class SettingsActivity extends Activity {
         top.addView(back, bl);
         TextView title = Ui.line(this, L.s(R.string.set_title, Version.NAME), 24, Ui.TITLE, false);
         title.setGravity(Gravity.CENTER);
-        // (clear of the back button)
-        title.setPadding(Ui.dp(this, 100), 0, Ui.dp(this, 100), 0);
+        // (clear of the back button and the language)
+        title.setPadding(Ui.dp(this, 210), 0, Ui.dp(this, 210), 0);
         top.addView(title, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // the language shown, in its own name, with an arrow: opens the list of languages
+        TextView lang = Ui.button(this, L.name(L.code()), new View.OnClickListener() {
+            public void onClick(View v) {
+                if (ready && !picking) showPicker(false);
+            }
+        });
+        lang.setTextSize(18);
+        lang.setMinHeight(Ui.dp(this, 48));
+        lang.setMaxWidth(Ui.dp(this, 190));
+        lang.setContentDescription(L.s(R.string.set_language) + " · " + L.name(L.code()));
+        Ui.DownArrow arrow = new Ui.DownArrow(Ui.BUTTON_TEXT);
+        arrow.setBounds(0, 0, Ui.dp(this, 12), Ui.dp(this, 12));
+        lang.setCompoundDrawables(null, null, arrow, null);
+        lang.setCompoundDrawablePadding(Ui.dp(this, 10));
+        FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48), Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        ll.rightMargin = Ui.dp(this, 16);
+        top.addView(lang, ll);
         root.addView(top, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 60)));
         root.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, hair));
 
@@ -155,8 +186,13 @@ public final class SettingsActivity extends Activity {
         content = new FrameLayout(this);
         body.addView(content, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
         root.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-        setContentView(root);
+        // the screen, with room over it for the language list
+        screen = new FrameLayout(this);
+        screen.addView(root, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(screen);
         forget();
+        picker = null;
+        if (picking) showPicker(pickingFirst);
     }
 
     /** The views of the page that was open are gone. */
@@ -877,6 +913,104 @@ public final class SettingsActivity extends Activity {
         }
         statusMore.setText(sb.toString());
         statusMore.setVisibility(sb.length() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------------------ the language
+
+    /**
+     * The list of languages, over the screen, each in its own name. first: asked the first time the settings
+     * open, with the language shown now marked (the head unit's when the drawer has it, else English); from
+     * the language button: Automatic (the head unit's) first, and the choice marked.
+     */
+    private void showPicker(boolean first) {
+        if (picker != null) screen.removeView(picker);
+        picking = true;
+        pickingFirst = first;
+        FrameLayout dim = new FrameLayout(this);
+        dim.setBackgroundColor(0x99000000);
+        // a tap beside the list closes it
+        dim.setClickable(true);
+        dim.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                dismissPicker();
+            }
+        });
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.outlined(Ui.PANEL, Ui.PANEL_LINE, Ui.hairline(this), Ui.dp(this, 12)));
+        card.setPadding(0, 0, 0, Ui.dp(this, 10));
+        // (a tap on the card is not one beside it)
+        card.setClickable(true);
+        // the title in every language: whoever opens it can read it
+        TextView t = Ui.line(this, L.s(R.string.set_language_title), 22, Ui.TITLE, false);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(Ui.dp(this, 28), 0, Ui.dp(this, 28), 0);
+        card.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
+        card.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.hairline(this)));
+        ScrollView s = new ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        s.addView(list);
+        card.addView(s, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        if (!first) {
+            String sys = L.system();
+            language(list, "", L.s(R.string.set_language_auto, L.name(sys != null ? sys : "en")), prefs.lang.length() == 0);
+        }
+        for (int i = 0; i < Prefs.LANGS.length; i++) {
+            String k = Prefs.LANGS[i];
+            language(list, k, L.NAMES[i], k.equals(first ? L.code() : prefs.lang));
+        }
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(Ui.dp(this, 560), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        cl.topMargin = cl.bottomMargin = Ui.dp(this, 24);
+        dim.addView(card, cl);
+        screen.addView(dim, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        picker = dim;
+    }
+
+    /** One language in the list (k: one of Prefs.LANGS, or "" for the head unit's); a tap chooses it. */
+    private void language(LinearLayout list, final String k, String name, boolean on) {
+        if (list.getChildCount() > 0) list.addView(Ui.divider(this), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.hairline(this)));
+        LinearLayout r = row(on, new View.OnClickListener() {
+            public void onClick(View v) {
+                chooseLanguage(k);
+            }
+        });
+        r.setMinimumHeight(Ui.dp(this, 60));
+        mark(r, Mark.RADIO, on, true);
+        words(r, name, null, false);
+        list.addView(r, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void hidePicker() {
+        picking = pickingFirst = false;
+        if (picker != null) screen.removeView(picker);
+        picker = null;
+    }
+
+    /** Closed without a choice: at the first open, the language shown stays (and is not asked again). */
+    private void dismissPicker() {
+        boolean first = pickingFirst;
+        hidePicker();
+        if (first) {
+            prefs.langAsked = true;
+            changed();
+        }
+    }
+
+    /** k: one of Prefs.LANGS, or "" for the head unit's. The screen is made again in it; the drawer follows. */
+    private void chooseLanguage(String k) {
+        hidePicker();
+        prefs.lang = k;
+        prefs.langAsked = true;
+        L.use(this, k);
+        if (!L.code().equals(worded)) frame();
+        changed();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (picking) dismissPicker();
+        else super.onBackPressed();
     }
 
     // ------------------------------------------------------------------ actions
