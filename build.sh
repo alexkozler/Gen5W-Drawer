@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds Shortcut Drawer: one app (APK), and from it
-#   gen5w-drawer-<v>.zip               the NEMESIS package (NEMESIS 1.16.8 and later; the Package Store's file)
+#   gen5w-drawer-<v>.zip               the NEMESIS package (NEMESIS 1.16.8 and later, before 1.17; the Package Store's file)
 #   gen5w-drawer-stick-<v>.zip         a NEMESIS install stick (that package plus the stick's NEMESIS.data and README)
 #   gen5w-drawer-hmgapi-<v>.zip        the HMG-API mod (signed with the author key; HMG-API 1.1.0 and later)
 #   gen5w-drawer-hmgapi-stick-<v>.zip  a stick for HMG-API (HMGAPI/updates/ with the mod, and the README)

@@ -1,4 +1,4 @@
-Shortcut Drawer 0.3.2 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
+Shortcut Drawer 0.3.3 (NEMESIS package "gen5w-drawer", HMG-API mod "gen5w-drawer")
 ==================================================================================
 
 A drawer you pull down from the top edge of the screen (or up from the
@@ -7,6 +7,14 @@ NEMESIS packages, HMG-API mods, apps and the car's own screens.
 It works over every screen, Android Auto and CarPlay included. The drawer
 and its pull area are taken away whenever the rear camera may be showing.
 Do everything below parked, never while reversing.
+
+NEMESIS 1.17 or later: do not install the NEMESIS package. It is for
+legacy NEMESIS only (1.16.8 or later, before 1.17). From 1.17.3, NEMESIS
+Manager has a shortcut drawer of its own (Settings > Shortcut drawer), on
+by default: use that one, or the HMG-API mod. If you have the NEMESIS
+package, uninstall it when you update NEMESIS (see Uninstall). Keep one
+drawer at a time: with the HMG-API mod on NEMESIS 1.17.3 or later, untick
+NEMESIS Manager > Settings > Shortcut drawer.
 
 Use
 - Swipe down from the top edge of the screen, in the pull area (by default
@@ -43,7 +51,7 @@ Use
 - Save logs to USB (in the settings) writes a DRAWER/ folder to the stick
   that is plugged in. The logs list what is installed; nothing personal.
 
-Install with NEMESIS (1.16.8 or later)
+Install with NEMESIS (1.16.8 or later, before 1.17)
 1. Unzip gen5w-drawer-stick-<version>.zip onto the top level of a USB stick
    (NEMESIS.data, README-DRAWER.txt and packages/ at the root). Always the
    -stick zip: the plain gen5w-drawer-<version>.zip is the bare package for

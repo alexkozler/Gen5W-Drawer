@@ -7,8 +7,15 @@ and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com
 
 ![The drawer pulled down over the car's home screen, with three shortcuts: EQ Engine, NEMESIS Manager and HMG-API](docs/screenshots/drawer.png)
 
-It comes as a NEMESIS package (NEMESIS 1.16.8 or later) and as an HMG-API mod (HMG-API 1.1.0 or later), from the
-same app.
+It comes as a NEMESIS package, for legacy NEMESIS only (1.16.8 or later, before 1.17), and as an HMG-API mod
+(HMG-API 1.1.0 or later), from the same app.
+
+> [!IMPORTANT]
+> **On NEMESIS 1.17 or later, don't install the NEMESIS package.** From 1.17.3, NEMESIS Manager has a
+> shortcut drawer of its own (Settings > Shortcut drawer), on by default: use that one, or this drawer's
+> HMG-API mod. If you have the NEMESIS package, uninstall it when you update NEMESIS (NEMESIS Manager >
+> My Packages > Shortcut Drawer > Uninstall). Keep one drawer at a time: with the HMG-API mod on NEMESIS
+> 1.17.3 or later, untick NEMESIS Manager > Settings > Shortcut drawer.
 
 > [!NOTE]
 > **English** · The drawer and its settings are in English, Korean, French and Spanish. The first time the
@@ -106,7 +113,8 @@ can show where it is.
 
 | To install with | Use |
 |---|---|
-| NEMESIS 1.16.8 or later | `gen5w-drawer-stick-<version>.zip` |
+| NEMESIS 1.16.8 or later, before 1.17 | `gen5w-drawer-stick-<version>.zip` |
+| NEMESIS 1.17 or later | not the NEMESIS package: from 1.17.3, NEMESIS Manager has its own drawer (Settings > Shortcut drawer) |
 | HMG-API 1.1.0 or later | `gen5w-drawer-hmgapi-stick-<version>.zip` |
 
 Install one of them, not both. Only the HMG-API mod can open the drawer with a held button. Each
@@ -114,8 +122,8 @@ release has:
 
 | File | What it is |
 |---|---|
-| `gen5w-drawer-stick-<version>.zip` | a NEMESIS install stick: unzip onto the top level of a USB stick |
-| `gen5w-drawer-<version>.zip` | the bare NEMESIS package (for the NEMESIS Package Store; nothing by itself on a stick) |
+| `gen5w-drawer-stick-<version>.zip` | a NEMESIS install stick, for NEMESIS before 1.17: unzip onto the top level of a USB stick |
+| `gen5w-drawer-<version>.zip` | the bare NEMESIS package, for NEMESIS before 1.17 (for the NEMESIS Package Store; nothing by itself on a stick) |
 | `gen5w-drawer-hmgapi-stick-<version>.zip` | an HMG-API stick (`HMGAPI/updates/` with the mod) |
 | `gen5w-drawer-hmgapi-<version>.zip` | the HMG-API mod itself, signed with the author key |
 
@@ -123,8 +131,8 @@ release has:
 
 The steps are in [stick/README-DRAWER.txt](stick/README-DRAWER.txt), which is on every stick too. In short:
 
-- **NEMESIS**: unzip the stick zip onto a USB stick, plug it in with the car on, confirm. It works at
-  once; open the settings from NEMESIS Manager or the drawer's gear. Uninstall in NEMESIS Manager.
+- **NEMESIS** (before 1.17): unzip the stick zip onto a USB stick, plug it in with the car on, confirm. It
+  works at once; open the settings from NEMESIS Manager or the drawer's gear. Uninstall in NEMESIS Manager.
 - **HMG-API**: put the stick's `HMGAPI/updates/` on a USB stick, then the HMG-API app > Check USB updates >
   Shortcut Drawer, Apply changes, and restart the head unit. Remove it in the HMG-API app. Its one
   setting there, which button opens the drawer, is under Mods > Shortcut Drawer.
