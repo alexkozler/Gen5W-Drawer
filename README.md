@@ -63,11 +63,11 @@ versions are HMG-API mods only.
   drawer on the right. The arrows move a shortcut across and set the order, or hold a row and drag it.
 - **Everything installed is listed, once**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
   the screens of HMG-API mods that are turned on, other apps you installed, and the car's own screens.
-  HMG-API 2.0.0 and later come without NEMESIS: with one of those, NEMESIS is not looked for.
-  HMG-API also lists itself and its mods as NEMESIS packages: those are left out while HMG-API's app is
-  listed, and when NEMESIS and HMG-API list something by the same name, HMG-API's is kept. Of two that
+  HMG-API 1.x also lists itself and its mods as NEMESIS packages: those are left out while HMG-API's app
+  is listed, and when NEMESIS and HMG-API list something by the same name, HMG-API's is kept. Of two that
   open the same screen, the first is kept (NEMESIS's, then HMG-API's, then apps, then the car's). A
-  shortcut you had on a copy that is left out moves to the one kept.
+  shortcut you had on a copy that is left out moves to the one kept. HMG-API 2.0.0 and later come
+  without NEMESIS: with one of those, NEMESIS is not looked for.
 - **The car's own screens**: every screen of the car's own apps that Android can open from a launcher
   icon (they differ between cars and software versions, so the drawer asks the car rather than keeping a
   list). Left out: popups and dialogs (a screen named as one), ones with no name or a program name for
