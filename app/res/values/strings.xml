@@ -91,9 +91,12 @@
     <string name="st_no_overlay">The drawer could not be shown over other screens: %1$s</string>
     <string name="st_crashed">The drawer crashed %1$s times and stays off until the head unit restarts. Please save the logs to USB and report it.</string>
     <string name="st_found">NEMESIS packages: %1$s · HMG-API: %2$s · Apps: %3$s · Car screens: %4$s</string>
+    <string name="st_found_alone">HMG-API: %1$s · Apps: %2$s · Car screens: %3$s</string>
     <string name="st_no_nemesis">NEMESIS was not found: its packages are not listed.</string>
     <string name="st_no_root">NEMESIS root access did not answer: its packages may be missing.</string>
     <string name="st_no_hmgapi">HMG-API was not found: no mods are listed.</string>
+    <string name="st_nemesis_drawer">NEMESIS %1$s has a shortcut drawer of its own. Keep only one of the two on: NEMESIS Manager &gt; Settings &gt; Shortcut drawer.</string>
+    <string name="st_nemesis_drawer_pkg">NEMESIS %1$s has a shortcut drawer of its own, and this NEMESIS package is only for NEMESIS up to 1.17.2. Uninstall it in NEMESIS Manager, and use NEMESIS\'s drawer or this drawer\'s HMG-API mod.</string>
     <string name="set_logs">Save logs to USB</string>
     <string name="logs_saved">Logs saved to %1$s</string>
     <string name="logs_no_usb">No USB stick found. Plug one in and try again.</string>

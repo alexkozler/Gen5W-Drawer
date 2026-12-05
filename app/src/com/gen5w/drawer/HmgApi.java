@@ -28,6 +28,19 @@ final class HmgApi {
 
     private HmgApi() {}
 
+    /**
+     * Whether this HMG-API stands alone, without NEMESIS: 2.0.0 and later. appVersion is its app's
+     * versionName (hmgapi.app), which is HMG-API's version ("1.1.0"); unknown or unreadable: false.
+     */
+    static boolean standalone(String appVersion) {
+        if (appVersion == null) return false;
+        String v = appVersion.trim();
+        if (v.startsWith("v") || v.startsWith("V")) v = v.substring(1);
+        int major = 0, i = 0;
+        while (i < v.length() && i < 6 && v.charAt(i) >= '0' && v.charAt(i) <= '9') major = major * 10 + (v.charAt(i++) - '0');
+        return i > 0 && major >= 2;
+    }
+
     /** A mod id as HMG-API allows it: [a-z0-9][a-z0-9-]{0,63}. */
     static boolean validId(String id) {
         if (id == null || id.length() == 0 || id.length() > 64) return false;

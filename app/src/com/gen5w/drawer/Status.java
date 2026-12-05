@@ -27,10 +27,14 @@ final class Status {
                 .append('\n');
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         sb.append("screen ").append(dm.widthPixels).append('x').append(dm.heightPixels).append(" density ").append(dm.density).append('\n');
-        sb.append("settings folder ").append(Store.dir()).append('\n');
+        sb.append("settings folder ").append(Store.dir()).append(Store.nemesisPackage() ? " (NEMESIS package)" : "").append('\n');
+        String manager = Catalog.version(c.getPackageManager(), Nemesis.MANAGER_PKG);
+        sb.append("nemesis manager ").append(manager.length() > 0 ? manager : "(not installed)").append(Nemesis.ownDrawer(manager) ? ", has its own drawer" : "")
+                .append('\n');
         sb.append("service running ").append(DrawerService.running()).append(", window problem ").append(DrawerService.problem()).append('\n');
         sb.append("nemesis cli ").append(new java.io.File(Nemesis.CLI).exists()).append(", hmgapi state ")
-                .append(new java.io.File(HmgApi.STATE).canRead()).append('\n');
+                .append(new java.io.File(HmgApi.STATE).canRead()).append(", hmgapi stands alone (2.0.0 on) ").append(Catalog.cached().standalone)
+                .append('\n');
         String st = Store.read(new java.io.File(HmgApi.STATE), 1024 * 1024);
         String set = HmgApi.buttonSetting(st, Catalog.SELF_HMGAPI);
         if (set != null) {

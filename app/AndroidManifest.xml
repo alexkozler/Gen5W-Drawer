@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.gen5w.drawer"
-    android:versionCode="6"
-    android:versionName="0.3.3">
+    android:versionCode="7"
+    android:versionName="0.4.0">
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
     <!-- The pull area and the drawer are windows over every screen (Android Auto and CarPlay too). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Which screen is in front (the drawer stays out of the rear camera's way), and HMG's
-         ActivityManager checks GET_TASKS in finishActivity() (as in EQ Engine and NEMESIS Manager). -->
+    <!-- HMG's ActivityManager checks GET_TASKS in finishActivity() (as in EQ Engine and NEMESIS Manager). -->
     <uses-permission android:name="android.permission.GET_TASKS" />
     <!-- Start at every car start once the app has been opened (NEMESIS's boot step and HMG-API's
          service start it before that). -->
@@ -32,7 +31,7 @@
             </intent-filter>
         </activity>
         <!-- Opens or closes the drawer: HMG-API's star key action and its held star button. Broadcasts,
-             so nothing is started over the screen in front (the rear camera included). -->
+             so nothing is started over the screen in front. -->
         <receiver android:name=".ToggleReceiver">
             <intent-filter>
                 <action android:name="com.gen5w.drawer.STAR" />

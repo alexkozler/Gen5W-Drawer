@@ -83,9 +83,12 @@
     <string name="st_no_overlay">El cajón no se pudo mostrar sobre otras pantallas: %1$s</string>
     <string name="st_crashed">El cajón falló %1$s veces y seguirá desactivado hasta que se reinicie la unidad principal. Guarda los registros en USB e infórmalo.</string>
     <string name="st_found">Paquetes NEMESIS: %1$s · HMG-API: %2$s · Aplicaciones: %3$s · Pantallas del coche: %4$s</string>
+    <string name="st_found_alone">HMG-API: %1$s · Aplicaciones: %2$s · Pantallas del coche: %3$s</string>
     <string name="st_no_nemesis">No se encontró NEMESIS: sus paquetes no aparecen.</string>
     <string name="st_no_root">El acceso root de NEMESIS no respondió: pueden faltar paquetes.</string>
     <string name="st_no_hmgapi">No se encontró HMG-API: no aparece ningún mod.</string>
+    <string name="st_nemesis_drawer">NEMESIS %1$s tiene su propio cajón de accesos directos. Deje activado solo uno de los dos: NEMESIS Manager &gt; Settings &gt; Shortcut drawer.</string>
+    <string name="st_nemesis_drawer_pkg">NEMESIS %1$s tiene su propio cajón de accesos directos, y este paquete NEMESIS es solo para NEMESIS hasta la 1.17.2. Desinstálelo en NEMESIS Manager y use el cajón de NEMESIS o el mod HMG-API de este cajón.</string>
     <string name="set_logs">Guardar registros en USB</string>
     <string name="logs_saved">Registros guardados en %1$s</string>
     <string name="logs_no_usb">No se encontró ninguna memoria USB. Conecta una y vuelve a intentarlo.</string>

@@ -32,7 +32,6 @@ public final class PureTest {
         carScreens();
         button();
         json();
-        camera();
         crashes();
         for (String f : failed) System.out.println("FAIL " + f);
         System.out.println(checks + " checks, " + failed.size() + " failed");
@@ -272,6 +271,30 @@ public final class PureTest {
         eq("opens: a background service only", "nothing", Nemesis.opens(Ini.parse(ds.get("svc"))));
         eq("opens: all kinds", "app, launch script, instance service",
                 Nemesis.opens(Ini.parse("[app.0]\ncomponent=a/a.B\n[app.1]\nkind=sh\npath=x.sh\n[service.0]\nkind=instance\n")));
+        // pkg-list fields with % | CR LF in them come percent-encoded
+        eq("unescape", "A|B 100%", Nemesis.unescape("A%7CB 100%25"));
+        eq("unescape lower case", "a|b", Nemesis.unescape("a%7cb"));
+        eq("unescape CR LF", "a\r\nb", Nemesis.unescape("a%0D%0Ab"));
+        eq("unescape leaves other codes", "50%20off %", Nemesis.unescape("50%20off %"));
+        eq("unescape: %2 at the end", "x%2", Nemesis.unescape("x%2"));
+        eq("unescape: once only", "%7C", Nemesis.unescape("%257C"));
+        eq("unescape null", null, Nemesis.unescape(null));
+        List<Nemesis.Pkg> esc = Nemesis.parseList("x|Tom %26 Jerry%7CTV%0D%0A2|0|application|1|d|/data/nemesis/apps/x/a%25b.png\n");
+        eq("name decoded, line break a space", "Tom %26 Jerry|TV  2", esc.get(0).name);
+        eq("favicon decoded", "/data/nemesis/apps/x/a%b.png", esc.get(0).favicon);
+        eq("name only a line break: the id", "y", Nemesis.parseList("y|%0A|0|application|1\n").get(0).name);
+        // NEMESIS 1.17.3 and later have a drawer of their own
+        yes("1.17.2: no drawer of its own", !Nemesis.ownDrawer("1.17.2"));
+        yes("1.16.9: no drawer of its own", !Nemesis.ownDrawer("1.16.9"));
+        yes("1.17: no drawer of its own", !Nemesis.ownDrawer("1.17"));
+        yes("1.17.3: its own drawer", Nemesis.ownDrawer("1.17.3"));
+        yes("1.17.3-rc.1: its own drawer", Nemesis.ownDrawer("1.17.3-rc.1"));
+        yes("1.17.10: its own drawer", Nemesis.ownDrawer("1.17.10"));
+        yes("1.18: its own drawer", Nemesis.ownDrawer("1.18"));
+        yes("2.0: its own drawer", Nemesis.ownDrawer("2.0"));
+        yes("v1.17.3: its own drawer", Nemesis.ownDrawer("v1.17.3"));
+        yes("0.9.9: no", !Nemesis.ownDrawer("0.9.9"));
+        yes("unknown: no", !Nemesis.ownDrawer(null) && !Nemesis.ownDrawer("") && !Nemesis.ownDrawer("beta") && !Nemesis.ownDrawer("99999999.1"));
     }
 
     private static Entry nem(String id, String name, boolean opens) {
@@ -418,6 +441,16 @@ public final class PureTest {
         eq("component short class", "a.b/a.b.Main", HmgApi.component("a.b", ".Main"));
         eq("component full class", "a.b/c.d.Main", HmgApi.component("a.b", "c.d.Main"));
         eq("component missing", null, HmgApi.component("a.b", null));
+        // HMG-API 2.0.0 and later stand alone: NEMESIS is not looked for
+        yes("1.1.0 has NEMESIS", !HmgApi.standalone("1.1.0"));
+        yes("1.1.0-rc.10 has NEMESIS", !HmgApi.standalone("1.1.0-rc.10"));
+        yes("1.9.99 has NEMESIS", !HmgApi.standalone("1.9.99"));
+        yes("2.0.0 stands alone", HmgApi.standalone("2.0.0"));
+        yes("2.0.0-rc.1 stands alone", HmgApi.standalone("2.0.0-rc.1"));
+        yes("10.1 stands alone", HmgApi.standalone("10.1"));
+        yes("v2.1 stands alone", HmgApi.standalone("v2.1"));
+        yes("0.9 has NEMESIS", !HmgApi.standalone("0.9"));
+        yes("unknown: as before", !HmgApi.standalone(null) && !HmgApi.standalone("") && !HmgApi.standalone("beta"));
         String state = "{\"serial\":3,\"mods\":{"
                 + "\"car-check\":{\"enabled\":true,\"version\":\"1.2.0\"},"
                 + "\"off-mod\":{\"enabled\":false,\"version\":\"1\"},"
@@ -492,97 +525,6 @@ public final class PureTest {
         eq("trailing junk", null, Json.parse("{} x"));
         eq("not an object", null, Json.object(Json.parse("[1]")));
         eq("str of a number", null, Json.str(Json.object(Json.parse("{\"v\":1}")), "v"));
-    }
-
-    /** The rear camera rule: the drawer never comes back while anything says the camera may be showing. */
-    private static void camera() {
-        long t = 100000;
-        CameraRule r = new CameraRule();
-        yes("starts off", !r.on());
-        yes("off: nothing to decide", !r.decide(t, false, false));
-        yes("seen turns it on", r.seen(t));
-        yes("seen again does not turn it on again", !r.seen(t + 1));
-
-        // reverse on, and the reverse status lags (still says false): held until reverse off
-        r = new CameraRule();
-        yes("reverse on", r.hold(CameraRule.REVERSE, t));
-        yes("reverse held although the status says not reversing", !r.decide(t + 700, false, false));
-        yes("reverse held after 30 s", !r.decide(t + 30000, false, false));
-        r.release(CameraRule.REVERSE);
-
-        r = new CameraRule();
-        r.hold(CameraRule.REVERSE, t);
-        r.release(CameraRule.REVERSE);
-        yes("8 s minimum after the last sign", !r.decide(t + 7999, false, false));
-        yes("gone after 8 s", r.decide(t + 8000, false, false));
-        yes("then off", !r.on());
-
-        // the reverse status saying reversing is a sign each time it is read
-        r = new CameraRule();
-        r.seen(t);
-        yes("reversing by status", !r.decide(t + 5000, false, true));
-        yes("8 s counted from the last reversing read", !r.decide(t + 12000, false, false));
-        yes("gone 8 s after the last reversing read", r.decide(t + 13000, false, false));
-
-        // the camera app in front keeps it away, however long, status readable or not
-        r = new CameraRule();
-        r.seen(t);
-        yes("in front, status unreadable", !r.decide(t + 600000, true, null));
-        yes("in front, status false", !r.decide(t + 1200000, true, false));
-        yes("8 s after it left the front", !r.decide(t + 1200000 + 7000, false, false));
-        yes("gone 8 s after it left the front", r.decide(t + 1200000 + 8000, false, false));
-
-        // parking and surround views hold until their own off, with no time limit
-        r = new CameraRule();
-        r.hold(CameraRule.PARKING, t);
-        yes("parking view held for an hour", !r.decide(t + 3600000, false, false));
-        r.hold(CameraRule.SVM, t + 3600000);
-        r.release(CameraRule.PARKING);
-        yes("surround view still held", !r.decide(t + 3700000, false, false));
-        r.release(CameraRule.SVM);
-        yes("both off, 8 s after the last on", r.decide(t + 3708000, false, false));
-
-        // the camera window: held while marked visible
-        r = new CameraRule();
-        yes("window shown turns it on", r.window(true, t));
-        yes("window visible holds", !r.decide(t + 30000, false, false));
-        yes("a window hidden turns nothing on", !r.window(false, t + 31000));
-        yes("window hidden: gone", r.decide(t + 31000, false, false));
-
-        // a lost "hidden" or "reverse off": stale only with a readable status saying not reversing for 60 s
-        r = new CameraRule();
-        r.window(true, t);
-        r.hold(CameraRule.REVERSE, t);
-        r.decide(t + 1000, false, false);
-        yes("59 s quiet: still away", !r.decide(t + 60999, false, false));
-        yes("60 s quiet: stale flags dropped", r.decide(t + 61000, false, false));
-        yes("a note says so", r.note != null && r.note.contains("reverse taken as off"));
-        r = new CameraRule();
-        r.window(true, t);
-        r.hold(CameraRule.REVERSE, t);
-        yes("status unreadable: never dropped (1 h)", !r.decide(t + 1000, false, null) && !r.decide(t + 3600000, false, null));
-        r = new CameraRule();
-        r.window(true, t);
-        r.decide(t + 1000, false, false);
-        r.decide(t + 40000, true, false);
-        yes("the camera app in front restarts the 60 s", !r.decide(t + 41000, false, false) && !r.decide(t + 100999, false, false));
-        yes("60 s after it left the front", r.decide(t + 101000, false, false));
-        r = new CameraRule();
-        r.window(true, t);
-        r.decide(t + 1000, false, false);
-        r.decide(t + 30000, false, null);
-        yes("an unreadable status restarts the 60 s", !r.decide(t + 31000, false, false) && !r.decide(t + 90999, false, false));
-        r = new CameraRule();
-        r.hold(CameraRule.PARKING, t);
-        r.decide(t + 1000, false, false);
-        yes("a parking hold is never stale", !r.decide(t + 7200000, false, false));
-        yes("what still holds", "parking-view".equals(r.why()));
-
-        // a sign while on restarts the 8 s
-        r = new CameraRule();
-        r.seen(t);
-        r.seen(t + 5000);
-        yes("8 s from the newest sign", !r.decide(t + 12000, false, false) && r.decide(t + 13000, false, false));
     }
 
     /** Graceful failure: a drawer that keeps crashing stays off for the rest of the car start. */

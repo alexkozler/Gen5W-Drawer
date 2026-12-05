@@ -10,11 +10,19 @@ import java.nio.charset.Charset;
  * Root commands through NEMESIS's root channel (/system/xbin/nemesis root -c ..., which any app may
  * use; learned in EQ Engine). The drawer needs root only to read what NEMESIS has installed, which
  * is in a root-only folder on some units, and to open an app that is not exported. Without NEMESIS
- * (an HMG-API-only head unit) every call answers null and the drawer does without.
+ * (an HMG-API-only head unit, HMG-API 2.0.0 or later) every call answers null and the drawer does without.
  * Call run() off the main thread.
  */
 final class Root {
     static final String NEMESIS = "/system/xbin/nemesis";
+
+    /** HMG-API 2.0.0 or later stands alone (Catalog): NEMESIS is not asked anything, even if its file is still there. */
+    private static volatile boolean noNemesis;
+
+    static void noNemesis(boolean yes) {
+        if (yes != noNemesis) DLog.i(yes ? "NEMESIS: not used (HMG-API stands alone)" : "NEMESIS: used when there");
+        noNemesis = yes;
+    }
 
     /** NEMESIS's root channel refuses longer commands (SU_MAX_ARG 768, including the terminator). */
     static final int MAX_COMMAND = 767;
@@ -30,7 +38,7 @@ final class Root {
     private Root() {}
 
     static boolean available() {
-        return new File(NEMESIS).exists();
+        return !noNemesis && new File(NEMESIS).exists();
     }
 
     /**
@@ -60,6 +68,7 @@ final class Root {
      * start or was stopped after TIMEOUT_MS.
      */
     static String[] exec(String... argv) {
+        if (noNemesis && NEMESIS.equals(argv[0])) return null;
         if (!new File(argv[0]).exists()) return null;
         Process p = null;
         Thread dog = null;

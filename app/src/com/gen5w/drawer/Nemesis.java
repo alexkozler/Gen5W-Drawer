@@ -16,7 +16,8 @@ final class Nemesis {
     static final String CLI = "/system/xbin/nemesis";
     static final String APPS = "/data/nemesis/apps/";
     /** NEMESIS Manager itself (exported, MAIN without LAUNCHER). */
-    static final String MANAGER = "com.nemesis.manager/com.nemesis.manager.MainActivity";
+    static final String MANAGER_PKG = "com.nemesis.manager";
+    static final String MANAGER = MANAGER_PKG + "/com.nemesis.manager.MainActivity";
     static final String MANAGER_KEY = "nemesis:manager";
     /** pkg-launch walks [app.0] to [app.31]. */
     static final int MAX_APPS = 32;
@@ -56,14 +57,60 @@ final class Nemesis {
             if (f.length < 4 || !validId(f[0])) continue;
             Pkg p = new Pkg();
             p.id = f[0];
-            p.name = f[1].length() > 0 ? f[1] : f[0];
+            String name = unescape(f[1]).replace('\r', ' ').replace('\n', ' ').trim();
+            p.name = name.length() > 0 ? name : f[0];
             p.locked = "1".equals(f[2]);
             p.types = f[3];
             p.version = f.length > 4 ? f[4] : "";
-            p.favicon = f.length > 6 ? listedFavicon(f[6]) : null;
+            p.favicon = f.length > 6 ? listedFavicon(unescape(f[6])) : null;
             l.add(p);
         }
         return l;
+    }
+
+    /**
+     * A pkg-list field as it was before NEMESIS percent-encoded % | CR LF in it (%25 %7C %0D %0A; NEMESIS
+     * Manager decodes the name, short-desc and favicon fields the same way). Anything else is left as it is.
+     */
+    static String unescape(String s) {
+        if (s == null || s.indexOf('%') < 0) return s;
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            String code = c == '%' && i + 2 < s.length() ? s.substring(i + 1, i + 3).toUpperCase(java.util.Locale.US) : "";
+            char d = code.equals("25") ? '%' : code.equals("7C") ? '|' : code.equals("0D") ? '\r' : code.equals("0A") ? '\n' : 0;
+            if (d != 0) {
+                b.append(d);
+                i += 2;
+            } else {
+                b.append(c);
+            }
+        }
+        return b.toString();
+    }
+
+    /**
+     * NEMESIS 1.17.3 and later have a shortcut drawer of their own (NEMESIS Manager > Settings > Shortcut
+     * drawer). managerVersion: NEMESIS Manager's versionName, which is NEMESIS's version ("1.17.3"); a
+     * pre-release of 1.17.3 counts. Unknown or unreadable: false.
+     */
+    static boolean ownDrawer(String managerVersion) {
+        if (managerVersion == null) return false;
+        String[] parts = managerVersion.trim().split("[^0-9]+", -1);
+        int[] want = {1, 17, 3};
+        int n = 0;
+        for (String p : parts) {
+            if (n == want.length) break;
+            if (p.length() == 0) {
+                if (n == 0) continue;
+                break;
+            }
+            if (p.length() > 6) return false;
+            int v = Integer.parseInt(p);
+            if (v != want[n]) return v > want[n];
+            n++;
+        }
+        return n == want.length;
     }
 
     /** The favicon path pkg-list gives: a full path without "..", or null (it may be copied as root, see Catalog). */
@@ -85,7 +132,7 @@ final class Nemesis {
      */
     static List<Entry> entries(String listOut, Descriptors ds, String selfId, boolean managerThere) {
         List<Entry> out = new ArrayList<Entry>();
-        if (managerThere) out.add(new Entry(MANAGER_KEY, Entry.NEMESIS, "NEMESIS Manager", "", MANAGER, null, true, "com.nemesis.manager", null));
+        if (managerThere) out.add(new Entry(MANAGER_KEY, Entry.NEMESIS, "NEMESIS Manager", "", MANAGER, null, true, MANAGER_PKG, null));
         for (Pkg p : parseList(listOut)) {
             if (p.locked || p.id.equals(selfId)) continue;
             String text = ds == null ? null : ds.read(p.id);

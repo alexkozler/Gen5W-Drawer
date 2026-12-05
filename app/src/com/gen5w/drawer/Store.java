@@ -30,6 +30,11 @@ final class Store {
         dir = s.isDirectory() && s.canWrite() ? s : c.getApplicationContext().getFilesDir();
     }
 
+    /** Installed as the NEMESIS package (its postinstall made the shared folder; its uninstall removes it). */
+    static synchronized boolean nemesisPackage() {
+        return dir != null && dir.getPath().equals(SHARED);
+    }
+
     /** The settings folder, or null before init. */
     static synchronized File dir() {
         return dir;

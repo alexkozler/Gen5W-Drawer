@@ -28,10 +28,11 @@ import java.util.List;
  * - The drawer (Shade): the whole screen, dimmed, with the card of shortcuts coming out of that edge.
  *   Added once and kept hidden (no picture, no touches) while closed, so a pull follows the finger at once.
  *
- * Both are TYPE_SYSTEM_ALERT windows, over the app in front (Android Auto and CarPlay too). While the
- * rear camera may be showing (Camera), both windows are taken away.
+ * Both are TYPE_SYSTEM_ALERT windows, over the app in front (Android Auto and CarPlay too). The car's
+ * rear, surround and parking camera views show over every window, these included, so the drawer needs
+ * no camera check.
  */
-public final class DrawerService extends Service implements Shade.Host, PullStrip.Puller, Camera.Listener {
+public final class DrawerService extends Service implements Shade.Host, PullStrip.Puller {
     static final String OPEN = "com.gen5w.drawer.OPEN";
     static final String RELOAD = "com.gen5w.drawer.RELOAD";
     static final String CLOSE = "com.gen5w.drawer.CLOSE";
@@ -56,7 +57,6 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     private boolean shadeAdded, shadeShown;
     /** The drawer is open: the pull area takes no touches (stripTouchable). */
     private boolean stripBlocked;
-    private Camera camera;
     private Prefs prefs = new Prefs();
     /** Whether the windows are in the night colours (Ui.palette). */
     private boolean painted;
@@ -78,6 +78,15 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     private final BroadcastReceiver sys = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                // a window refused before (the car still starting, say) is asked for again
+                if (running && (!shadeAdded || prefs.on && !stripAdded)) {
+                    DLog.i("screen on: adding the missing windows");
+                    addShade();
+                    placeStrip();
+                }
+                return;
+            }
             // Home, another system dialog, the screen going off: the drawer goes
             if (shadeShown) shade.snapClosed();
         }
@@ -122,11 +131,10 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         Ui.palette(painted);
         shade = new Shade(this, this);
         strip = new PullStrip(this, this);
-        camera = new Camera(this, this);
         IntentFilter f = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
         f.addAction(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(sys, f);
-        camera.start();
         Bg.run(new Runnable() {
             public void run() {
                 final Prefs p = Store.load();
@@ -184,8 +192,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         String a = i == null ? null : i.getAction();
         if (TOGGLE.equals(a)) a = shadeShown && shade.isOpen() ? CLOSE : OPEN;
         if (OPEN.equals(a)) {
-            if (camera.showingNow()) DLog.i("open asked while the camera may be showing: not opened");
-            else if (shadeAdded) {
+            if (shadeAdded) {
                 showShade();
                 shade.openNow();
             }
@@ -220,7 +227,6 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     public void onDestroy() {
         running = false;
         DLog.i("drawer stopping");
-        camera.stop();
         try {
             unregisterReceiver(sys);
         } catch (Throwable ignored) {
@@ -285,12 +291,12 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         // moved to the other edge: an open drawer closes first
         if (prefs.bottom() != shade.bottom() && shadeShown) shade.snapClosed();
         shade.fill(shown, icons, prefs.area, prefs.bottom());
-        if (!camera.on()) addShade();
+        addShade();
         placeStrip();
     }
 
     private void addShade() {
-        if (shadeAdded || !running || crashedOut || camera.on()) return;
+        if (shadeAdded || !running || crashedOut) return;
         shadeLp = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, TYPE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -326,7 +332,7 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         update(shade, shadeLp);
     }
 
-    /** The drawer's window taken away altogether (the camera may be showing, or the service ends). */
+    /** The drawer's window taken away altogether (the service ends). */
     private void removeShade() {
         if (!shadeAdded) return;
         shadeShown = false;
@@ -360,10 +366,12 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         }
     }
 
-    /** The pull area: there unless it is off or the camera may be showing; along the edge and the part of it the settings say. */
+    /** The pull area: there unless it is off; along the edge and the part of it the settings say. */
     private void placeStrip() {
-        if (!running || !prefs.on || camera.on() || !shadeAdded) {
+        if (!running || !prefs.on || !shadeAdded) {
             removeStrip();
+            // off on purpose: a refusal from before is no longer the drawer's state
+            if (shadeAdded) problem = null;
             return;
         }
         DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -398,6 +406,8 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
                 DLog.i("pull area added: " + where);
             }
             placed = where;
+            // both windows are there: an earlier refusal is over
+            problem = null;
         } catch (Throwable t) {
             problem = String.valueOf(t.getMessage() != null ? t.getMessage() : t);
             DLog.e("pull area refused", t);
@@ -417,7 +427,6 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
     // ------------------------------------------------------------------ PullStrip.Puller
 
     public void begin() {
-        if (camera.showingNow()) return;
         Bg.cancel(idle);
         showShade();
     }
@@ -460,22 +469,6 @@ public final class DrawerService extends Service implements Shade.Host, PullStri
         Bg.cancel(idle);
         hideShade();
         stripTouchable(true);
-    }
-
-    // ------------------------------------------------------------------ Camera.Listener
-
-    public void camera(boolean on) {
-        if (on) {
-            // both windows go at once: nothing of the drawer is left on screen while the camera may show
-            Bg.cancel(idle);
-            removeStrip();
-            if (shadeShown) shade.snapClosed();
-            removeShade();
-            stripBlocked = false;
-        } else {
-            addShade();
-            placeStrip();
-        }
     }
 
     /**

@@ -250,7 +250,7 @@ final class Shade extends FrameLayout {
         settle(false);
     }
 
-    /** Closes at once, without the animation (the camera came up, the area was turned off or moved). */
+    /** Closes at once, without the animation (Home or the screen going off, the area moved to the other edge). */
     void snapClosed() {
         stop();
         setPull(0);

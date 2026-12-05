@@ -73,6 +73,9 @@ set_try	8a711f98ef	4727bcdd63	dd83065f96	3148932526
 set_up	b4f57cd0cd	0de1511afe	dd1b79d91c	b3fc97a5c0
 st_crashed	d59e2e04c8	3fbb6a4f77	6b53a2504b	65eb0d1d4b
 st_found	47a2bbc7bb	241ad8ea27	86bfdb1104	c41ac0ed3a
+st_found_alone	ba3a535918	68250d4436	32d2a478e8	0adfddac25
+st_nemesis_drawer	e10965a0df	2bcf297f5b	296ea56435	3efa27cc58
+st_nemesis_drawer_pkg	9e040eb1e4	f18f81475c	e577a492a2	0a801b0545
 st_no_hmgapi	cd0e85b731	26d6c99da7	18990a1967	d6a773d33f
 st_no_nemesis	b106756f18	e31810510d	e91d756716	ed00c1c778
 st_no_overlay	a66d67effb	4a4992412f	a08d0fa785	469691bbaa

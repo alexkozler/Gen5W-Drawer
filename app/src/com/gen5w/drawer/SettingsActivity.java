@@ -906,10 +906,22 @@ public final class SettingsActivity extends Activity {
         statusDot.setBackground(Ui.round(dot, Ui.dp(this, 8)));
         StringBuilder sb = new StringBuilder();
         if (found != null) {
-            sb.append(L.s(R.string.st_found, "" + found.nemesis, "" + found.hmgapi, "" + found.apps, "" + found.car));
-            if (!found.nemesisThere) sb.append('\n').append(L.s(R.string.st_no_nemesis));
-            else if (!found.rootOk) sb.append('\n').append(L.s(R.string.st_no_root));
+            // HMG-API 2.0.0 or later stands alone: NEMESIS is not looked for, nor missed
+            if (found.standalone) {
+                sb.append(L.s(R.string.st_found_alone, "" + found.hmgapi, "" + found.apps, "" + found.car));
+            } else {
+                sb.append(L.s(R.string.st_found, "" + found.nemesis, "" + found.hmgapi, "" + found.apps, "" + found.car));
+                if (!found.nemesisThere) sb.append('\n').append(L.s(R.string.st_no_nemesis));
+                else if (!found.rootOk) sb.append('\n').append(L.s(R.string.st_no_root));
+            }
             if (!found.hmgapiThere) sb.append('\n').append(L.s(R.string.st_no_hmgapi));
+        }
+        // NEMESIS 1.17.3 and later have a drawer of their own: one drawer at a time, and this NEMESIS package
+        // is not for them
+        String manager = Catalog.version(getPackageManager(), Nemesis.MANAGER_PKG);
+        if (Nemesis.ownDrawer(manager)) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(L.s(Store.nemesisPackage() ? R.string.st_nemesis_drawer_pkg : R.string.st_nemesis_drawer, manager));
         }
         statusMore.setText(sb.toString());
         statusMore.setVisibility(sb.length() > 0 ? View.VISIBLE : View.GONE);

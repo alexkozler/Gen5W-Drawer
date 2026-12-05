@@ -7,15 +7,18 @@ and up to 6 shortcuts slide out. A shortcut opens a [NEMESIS](https://github.com
 
 ![The drawer pulled down over the car's home screen, with three shortcuts: EQ Engine, NEMESIS Manager and HMG-API](docs/screenshots/drawer.png)
 
-It comes as a NEMESIS package, for legacy NEMESIS only (1.16.8 or later, before 1.17), and as an HMG-API mod
-(HMG-API 1.1.0 or later), from the same app.
+It is an HMG-API mod (HMG-API 1.1.0 or later). Version 0.4.0 also comes, for the last time, as a
+NEMESIS package for legacy NEMESIS (1.16.8 to 1.17.2, tested on 1.16.9), from the same app; later
+versions are HMG-API mods only.
 
 > [!IMPORTANT]
-> **On NEMESIS 1.17 or later, don't install the NEMESIS package.** From 1.17.3, NEMESIS Manager has a
-> shortcut drawer of its own (Settings > Shortcut drawer), on by default: use that one, or this drawer's
-> HMG-API mod. If you have the NEMESIS package, uninstall it when you update NEMESIS (NEMESIS Manager >
-> My Packages > Shortcut Drawer > Uninstall). Keep one drawer at a time: with the HMG-API mod on NEMESIS
-> 1.17.3 or later, untick NEMESIS Manager > Settings > Shortcut drawer.
+> **The NEMESIS package is for NEMESIS 1.16.8 to 1.17.2 only, and 0.4.0 is its last release. Don't
+> install it on NEMESIS 1.17.3 or later**, or alongside it: from 1.17.3, NEMESIS Manager has a shortcut
+> drawer of its own (Settings > Shortcut drawer), on by default. Use that one, or this drawer's HMG-API
+> mod. If you have the NEMESIS package, uninstall it when you update NEMESIS (NEMESIS Manager > My
+> Packages > Shortcut Drawer > Uninstall); its Status page says so too once it sees NEMESIS 1.17.3 or
+> later. Keep one drawer at a time: with the HMG-API mod on NEMESIS 1.17.3 or later, untick NEMESIS
+> Manager > Settings > Shortcut drawer.
 
 > [!NOTE]
 > **English** · The drawer and its settings are in English, Korean, French and Spanish. The first time the
@@ -60,6 +63,7 @@ It comes as a NEMESIS package, for legacy NEMESIS only (1.16.8 or later, before 
   drawer on the right. The arrows move a shortcut across and set the order, or hold a row and drag it.
 - **Everything installed is listed, once**: NEMESIS packages (from NEMESIS itself, NEMESIS Manager first),
   the screens of HMG-API mods that are turned on, other apps you installed, and the car's own screens.
+  HMG-API 2.0.0 and later come without NEMESIS: with one of those, NEMESIS is not looked for.
   HMG-API also lists itself and its mods as NEMESIS packages: those are left out while HMG-API's app is
   listed, and when NEMESIS and HMG-API list something by the same name, HMG-API's is kept. Of two that
   open the same screen, the first is kept (NEMESIS's, then HMG-API's, then apps, then the car's). A
@@ -90,15 +94,12 @@ It comes as a NEMESIS package, for legacy NEMESIS only (1.16.8 or later, before 
 
 ![The settings' Shortcuts page: what can be added on the left, what is in the drawer on the right, with arrows to move each one](docs/screenshots/settings-shortcuts.png)
 
-### It keeps out of the rear camera's way
+### The car's cameras show over it
 
-The drawer is an Android "system alert" window, over the app in front. It takes itself and its pull
-area away whenever the rear camera may be showing: as soon as the car says it is reversing or a camera,
-surround or parking view is on, or the camera's screen is in front. It comes back only once every one
-of those has said it is over, and no sooner than 8 seconds after the camera was last seen. A camera
-signal whose "over" never comes keeps the drawer away, with one exception: once the car has said "not
-reversing" for a whole minute with no camera screen in front, a reverse signal or a camera window still
-marked open is taken as over (a surround or parking view never is).
+The drawer is an Android "system alert" window, over the app in front. The car's rear camera, surround
+and parking views show over it, open or closed, so the drawer does not watch for them (before 0.4.0 it
+did, and took itself away). A drawer left open stays open behind the camera view, and closes by itself
+as usual (Settings > Auto Close).
 
 ### The pull area takes the taps on it
 
@@ -113,36 +114,38 @@ can show where it is.
 
 | To install with | Use |
 |---|---|
-| NEMESIS 1.16.8 or later, before 1.17 | `gen5w-drawer-stick-<version>.zip` |
-| NEMESIS 1.17 or later | not the NEMESIS package: from 1.17.3, NEMESIS Manager has its own drawer (Settings > Shortcut drawer) |
 | HMG-API 1.1.0 or later | `gen5w-drawer-hmgapi-stick-<version>.zip` |
+| NEMESIS 1.16.8 to 1.17.2 | `gen5w-drawer-stick-0.4.0.zip`, the last NEMESIS package |
+| NEMESIS 1.17.3 or later | not the NEMESIS package: NEMESIS Manager has its own drawer (Settings > Shortcut drawer), or use the HMG-API mod |
 
-Install one of them, not both. Only the HMG-API mod can open the drawer with a held button. Each
-release has:
+Install one of them, not both. Only the HMG-API mod can open the drawer with a held button. Release
+0.4.0 has the four files below; later releases have only the two HMG-API ones.
 
 | File | What it is |
 |---|---|
-| `gen5w-drawer-stick-<version>.zip` | a NEMESIS install stick, for NEMESIS before 1.17: unzip onto the top level of a USB stick |
-| `gen5w-drawer-<version>.zip` | the bare NEMESIS package, for NEMESIS before 1.17 (for the NEMESIS Package Store; nothing by itself on a stick) |
 | `gen5w-drawer-hmgapi-stick-<version>.zip` | an HMG-API stick (`HMGAPI/updates/` with the mod) |
 | `gen5w-drawer-hmgapi-<version>.zip` | the HMG-API mod itself, signed with the author key |
+| `gen5w-drawer-stick-0.4.0.zip` | a NEMESIS install stick, for NEMESIS 1.16.8 to 1.17.2: unzip onto the top level of a USB stick |
+| `gen5w-drawer-0.4.0.zip` | the bare NEMESIS package, for NEMESIS 1.16.8 to 1.17.2 (for the NEMESIS Package Store; nothing by itself on a stick) |
 
 ## Install, update and uninstall
 
 The steps are in [stick/README-DRAWER.txt](stick/README-DRAWER.txt), which is on every stick too. In short:
 
-- **NEMESIS** (before 1.17): unzip the stick zip onto a USB stick, plug it in with the car on, confirm. It
-  works at once; open the settings from NEMESIS Manager or the drawer's gear. Uninstall in NEMESIS Manager.
 - **HMG-API**: put the stick's `HMGAPI/updates/` on a USB stick, then the HMG-API app > Check USB updates >
   Shortcut Drawer, Apply changes, and restart the head unit. Remove it in the HMG-API app. Its one
   setting there, which button opens the drawer, is under Mods > Shortcut Drawer.
+- **NEMESIS** (1.16.8 to 1.17.2 only; 0.4.0 is the last): unzip the stick zip onto a USB stick, plug it in
+  with the car on, confirm. It works at once; open the settings from NEMESIS Manager or the drawer's gear.
+  Uninstall in NEMESIS Manager.
 
 Updates keep your shortcuts and settings.
 
 ## What it changes on the head unit
 
 - It installs one app, `com.gen5w.drawer`, which asks for: drawing over other apps, seeing which app is
-  in front (to keep out of the rear camera's way), and starting at boot.
+  in front (the car's Android asks for it when an app closes one of its own screens, as it does for EQ
+  Engine and NEMESIS Manager), and starting at boot.
 - A small root script, the keeper, keeps the drawer running: it waits until Android has finished
   starting, starts the drawer, and starts it again if it stops (at most 5 times per car start). Its log
   is in RAM (`/dev/gen5w-drawer`) and is gone at the next car start.
@@ -151,9 +154,10 @@ Updates keep your shortcuts and settings.
 - The HMG-API mod asks HMG-API, in its `mod.json`, for a menu tile, a star key action and the hold of a
   star button; HMG-API sends the last two to the app as broadcasts, so nothing is started over the screen
   in front. It brings no hooks of its own: nothing of the drawer runs inside the car's own apps.
-- To list NEMESIS packages and open them the way NEMESIS Manager does, it uses NEMESIS's own command
-  (`nemesis pkg-list`, `nemesis pkg-launch`), and NEMESIS's root access to read package folders that
-  older NEMESIS versions made root-only. On such a unit the installer opens `/data/nemesis/apps` from
+- Where NEMESIS is installed (and HMG-API, if there, is older than 2.0.0), it lists NEMESIS packages and
+  opens them the way NEMESIS Manager does, with NEMESIS's own command (`nemesis pkg-list`,
+  `nemesis pkg-launch`), and uses NEMESIS's root access to read package folders that older NEMESIS
+  versions made root-only. On such a unit the NEMESIS package's installer opens `/data/nemesis/apps` from
   0700 to 0711 for 40 seconds, so Android can read the app's file, then puts it back.
 
 ### It cannot stop the head unit from starting
@@ -202,11 +206,6 @@ It needs, in `devtools/` (not in git; `DRW_TOOLS` can point elsewhere):
 and `car-files/framework-res.apk`, copied from your own head unit (`/system/framework/framework-res.apk`).
 It is the car maker's file: it is never committed or published.
 
-It also needs `car-files/camera-signals.txt`: the car's own names for the signals the rear-camera check
-listens for, one `NAME=value` line for each name listed in `tools/carsignals/make_signals.py`. They are
-not published. Without the file the build stops, since a drawer that could not see the camera would not
-be safe, and it stops too if one of the names turns up in a file that goes into git.
-
 The build checks the version is the same everywhere, runs the tests (the Java parts on the PC, the
 install scripts under dash, bash and mksh against a simulated head unit, the descriptor and the texts),
 builds and signs the app, and writes the four zips with fixed dates and order: the same source gives the
@@ -221,7 +220,7 @@ first build makes them with `DRW_NEW_KEY=1`; without that, a missing key stops t
 
 No license has been chosen for this project yet.
 
-Shortcut Drawer relies on [NEMESIS](https://github.com/xwtk/hmg_nemesis) by xwtk and works with
-[HMG-API](https://github.com/Open-HMG/HMG-API); its mod signer is written from HMG-API's documented
-format, with none of HMG-API's code. Learnings from [EQ Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)
+Shortcut Drawer works with [HMG-API](https://github.com/Open-HMG/HMG-API), and with
+[NEMESIS](https://github.com/xwtk/hmg_nemesis) by xwtk, which its legacy NEMESIS package relies on. Its mod
+signer is written from HMG-API's documented format, with none of HMG-API's code. Learnings from [EQ Engine](https://github.com/alexkozler/Gen5W-EQ-Engine)
 shaped how it is built.

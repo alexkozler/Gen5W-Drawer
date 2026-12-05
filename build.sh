@@ -11,8 +11,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 # Build tools (devtools/, not in git) and files copied from the car (car-files/, not in git: the
-# factory's, never published), with the car's camera signal names (car-files/camera-signals.txt, never
-# published either). Both can be moved with DRW_TOOLS and DRW_CAR.
+# factory's, never published). Both can be moved with DRW_TOOLS and DRW_CAR.
 T=${DRW_TOOLS:-$HERE/devtools}
 CAR=${DRW_CAR:-$HERE/car-files}
 ANDROID_JAR=$T/android-4.1.1.4.jar
@@ -21,7 +20,7 @@ JDK_HOME=$(dirname "$(dirname "$(readlink -f "$(which javac)")")")
 D8="java -cp $T/r8-8.13.25.jar com.android.tools.r8.D8"
 AAPT2=$T/aapt2/aapt2
 KEYS=${DRW_KEYS:-$HERE/keys}
-for f in "$ANDROID_JAR" "$FRAMEWORK_RES" "$CAR/camera-signals.txt" "$AAPT2" "$T/r8-8.13.25.jar" "$T/apksig-8.13.2.jar"; do
+for f in "$ANDROID_JAR" "$FRAMEWORK_RES" "$AAPT2" "$T/r8-8.13.25.jar" "$T/apksig-8.13.2.jar"; do
     [ -f "$f" ] || { echo "missing $f (see README.md, Building from source)"; exit 1; }
 done
 
@@ -72,7 +71,6 @@ echo "== app"
 $AAPT2 compile --dir "$HERE/app/res" -o "$B/res/res.zip"
 $AAPT2 link -I "$FRAMEWORK_RES" --manifest "$HERE/app/AndroidManifest.xml" \
     --min-sdk-version 19 --target-sdk-version 19 --no-auto-version --java "$B/gen" -o "$B/res.apk" "$B/res/res.zip"
-python3 "$HERE/tools/carsignals/make_signals.py" "$CAR/camera-signals.txt" "$B/gen/com/gen5w/drawer/CarSignals.java" "$HERE"
 javac --release 8 -encoding UTF-8 -Xlint:-options -cp "$ANDROID_JAR" -d "$B/classes" \
     $(find "$HERE/app/src" "$B/gen" -name '*.java' | sort)
 $D8 --min-api 19 --release --lib "$ANDROID_JAR" --lib "$JDK_HOME" --output "$B/dex" $(find "$B/classes" -name '*.class' | sort)

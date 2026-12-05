@@ -83,9 +83,12 @@
     <string name="st_no_overlay">Le tiroir n\'a pas pu s\'afficher par-dessus les autres écrans : %1$s</string>
     <string name="st_crashed">Le tiroir a planté %1$s fois et reste désactivé jusqu\'au redémarrage de l\'unité centrale. Enregistrez les journaux sur USB et signalez-le.</string>
     <string name="st_found">Paquets NEMESIS : %1$s · HMG-API : %2$s · Applications : %3$s · Écrans de la voiture : %4$s</string>
+    <string name="st_found_alone">HMG-API : %1$s · Applications : %2$s · Écrans de la voiture : %3$s</string>
     <string name="st_no_nemesis">NEMESIS est introuvable : ses paquets ne sont pas listés.</string>
     <string name="st_no_root">L\'accès root de NEMESIS n\'a pas répondu : des paquets peuvent manquer.</string>
     <string name="st_no_hmgapi">HMG-API est introuvable : aucun mod n\'est listé.</string>
+    <string name="st_nemesis_drawer">NEMESIS %1$s a son propre tiroir de raccourcis. N\'en gardez qu\'un des deux activé : NEMESIS Manager &gt; Settings &gt; Shortcut drawer.</string>
+    <string name="st_nemesis_drawer_pkg">NEMESIS %1$s a son propre tiroir de raccourcis, et ce paquet NEMESIS ne sert que jusqu\'à NEMESIS 1.17.2. Désinstallez-le dans NEMESIS Manager et utilisez le tiroir de NEMESIS ou le mod HMG-API de ce tiroir.</string>
     <string name="set_logs">Enregistrer les journaux sur USB</string>
     <string name="logs_saved">Journaux enregistrés dans %1$s</string>
     <string name="logs_no_usb">Aucune clé USB trouvée. Branchez-en une et réessayez.</string>

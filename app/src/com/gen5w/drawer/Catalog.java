@@ -27,6 +27,8 @@ final class Catalog {
         final List<Entry> all = new ArrayList<Entry>();
         int nemesis, hmgapi, apps, car;
         boolean nemesisThere, rootOk, hmgapiThere;
+        /** HMG-API 2.0.0 or later: it stands alone, and NEMESIS is not looked for (HmgApi.standalone). */
+        boolean standalone;
         /** NEMESIS or HMG-API did not answer: its part is the last list's (not saved). */
         boolean partial;
         long when;
@@ -52,6 +54,8 @@ final class Catalog {
                         r.nemesisThere = f[0].equals("1");
                         r.rootOk = f[1].equals("1");
                         r.hmgapiThere = f[2].equals("1");
+                        // (a list saved before 0.4.0 has no fourth)
+                        r.standalone = f.length >= 4 && f[3].equals("1");
                     }
                     continue;
                 }
@@ -62,6 +66,7 @@ final class Catalog {
         }
         // (a list saved by 0.1.0 still has the duplicates)
         for (Entry e : Dedupe.tidy(nem, hm, apps, r.moved, new ArrayList<String>())) add(r, e);
+        Root.noNemesis(r.standalone);
         last = r;
         return r;
     }
@@ -75,10 +80,20 @@ final class Catalog {
         PackageManager pm = c.getPackageManager();
         Set<String> covered = new HashSet<String>();
         covered.add(SELF_PKG);
+        // HMG-API's version first: from 2.0.0 it stands alone, without NEMESIS
+        boolean app = installed(pm, HmgApi.APP_PKG);
+        String hmgapiVersion = app ? version(pm, HmgApi.APP_PKG) : "";
+        r.standalone = HmgApi.standalone(hmgapiVersion);
+        Root.noNemesis(r.standalone);
 
-        // NEMESIS
+        // NEMESIS: only when HMG-API is older than 2.0.0 (or not there) and NEMESIS's command is on the unit
         List<Entry> nem = new ArrayList<Entry>();
-        r.nemesisThere = new File(Nemesis.CLI).exists();
+        r.nemesisThere = !r.standalone && new File(Nemesis.CLI).exists();
+        if (r.standalone) DLog.i("HMG-API " + hmgapiVersion + " stands alone: NEMESIS is not looked for");
+        String manager = version(pm, Nemesis.MANAGER_PKG);
+        if (Nemesis.ownDrawer(manager)) {
+            DLog.w("NEMESIS " + manager + " has a shortcut drawer of its own" + (Store.nemesisPackage() ? "; this NEMESIS package is for NEMESIS up to 1.17.2" : ""));
+        }
         if (r.nemesisThere) {
             String[] out = Root.exec(Nemesis.CLI, "pkg-list");
             r.rootOk = out != null && "0".equals(out[1]);
@@ -94,7 +109,7 @@ final class Catalog {
                     public String read(String id) {
                         return descs.get(id);
                     }
-                }, SELF_NEMESIS, installed(pm, "com.nemesis.manager"));
+                }, SELF_NEMESIS, installed(pm, Nemesis.MANAGER_PKG));
                 for (Entry e : es) {
                     // the HMG-API mod wrapped as a NEMESIS package ("hmgapi.<id>") is the drawer too
                     if (e.key.equals("nemesis:hmgapi." + SELF_HMGAPI)) continue;
@@ -111,7 +126,6 @@ final class Catalog {
 
         // HMG-API
         List<Entry> hm = new ArrayList<Entry>();
-        boolean app = installed(pm, HmgApi.APP_PKG);
         File state = new File(HmgApi.STATE);
         r.hmgapiThere = app || state.isFile();
         if (r.hmgapiThere) {
@@ -182,8 +196,9 @@ final class Catalog {
             String was = p.shortcuts.toString();
             if (p.rename(r.moved) && Store.save(p)) DLog.i("shortcuts moved off left-out duplicates: " + was + " -> " + p.shortcuts);
         }
-        DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps, " + r.car + " car screens (NEMESIS " + (r.nemesisThere ? "there" : "absent")
-                + (r.nemesisThere ? r.rootOk ? ", answered" : ", did not answer" : "") + ", HMG-API " + (r.hmgapiThere ? "there" : "absent") + ") in "
+        DLog.i("catalog: " + r.nemesis + " NEMESIS, " + r.hmgapi + " HMG-API, " + r.apps + " apps, " + r.car + " car screens (NEMESIS "
+                + (r.standalone ? "not looked for" : r.nemesisThere ? "there" : "absent") + (r.nemesisThere ? r.rootOk ? ", answered" : ", did not answer" : "")
+                + ", HMG-API " + (r.hmgapiThere ? "there" + (hmgapiVersion.length() > 0 ? " " + hmgapiVersion : "") : "absent") + ") in "
                 + (r.when - t0) + " ms");
         for (Entry e : r.all) DLog.i("  " + e);
         return r;
@@ -270,7 +285,8 @@ final class Catalog {
 
     private static void save(Result r) {
         StringBuilder sb = new StringBuilder();
-        sb.append('#').append(r.nemesisThere ? 1 : 0).append(' ').append(r.rootOk ? 1 : 0).append(' ').append(r.hmgapiThere ? 1 : 0).append('\n');
+        sb.append('#').append(r.nemesisThere ? 1 : 0).append(' ').append(r.rootOk ? 1 : 0).append(' ').append(r.hmgapiThere ? 1 : 0).append(' ')
+                .append(r.standalone ? 1 : 0).append('\n');
         for (Entry e : r.all) sb.append(e.line()).append('\n');
         Store.write(new File(Store.dir(), "catalog.txt"), sb.toString());
     }
@@ -284,7 +300,7 @@ final class Catalog {
         }
     }
 
-    private static String version(PackageManager pm, String pkg) {
+    static String version(PackageManager pm, String pkg) {
         try {
             String v = pm.getPackageInfo(pkg, 0).versionName;
             return v == null ? "" : v;
